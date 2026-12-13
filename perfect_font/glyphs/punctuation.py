@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import math
+
 from perfect_font.glyphs.base import FLAT, NARROW, ROUND, GlyphDef
-from perfect_font.glyphs.parts import arc, arc_pt, carc, diag, hbar, joint, ring, vstem
+from perfect_font.glyphs.joins import crossed_belt_angle
+from perfect_font.glyphs.parts import arc, arc_pt, carc, diag, hbar, ring, vstem
 from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_disc, draw_ring, draw_stroke
 
@@ -46,17 +49,11 @@ def exclam(pen, m: Metrics) -> None:
 
 def question(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
-    r = cap * 0.26
-    cyy = cap - r
-    cx = r
-    # hook: start on the LEFT at mid-height (180 deg, horizontal -> no dangling foot),
-    # sweep up over the top, down the right, and curl back in to the bottom centre.
-    _p0, term = carc(pen, m, cx, cyy, r, 180, -110, cap1=True)
-    # short stem drops from the curl's inner end straight down toward the dot.
-    stem_x = term[0]
-    vstem(pen, m, stem_x, cap * 0.30, term[1])
-    joint(pen, m, stem_x, term[1])
-    _dot(pen, m, stem_x, hs)
+    r = cap * 0.28                       # same bowl as P and R
+    arc(pen, m, r, cap - r, r, 180, -90)
+    # the hook ends square on the stem, which drops straight toward the dot
+    vstem(pen, m, r, m.stroke * 1.7, cap - 2 * r + m.stroke)
+    _dot(pen, m, r, hs)
 
 
 def hyphen(pen, m: Metrics) -> None:
@@ -83,13 +80,13 @@ def slash(pen, m: Metrics) -> None:
 
 
 def quotesingle(pen, m: Metrics) -> None:
-    _comma_tail(pen, m, m.half_stroke, m.cap_height)
+    _comma_tail(pen, m, m.half_stroke, m.cap_height - m.half_stroke)
 
 
 def quotedbl(pen, m: Metrics) -> None:
-    s = m.stroke
-    _comma_tail(pen, m, m.half_stroke, m.cap_height)
-    _comma_tail(pen, m, m.half_stroke + s * 1.4, m.cap_height)
+    s, top = m.stroke, m.cap_height - m.half_stroke
+    _comma_tail(pen, m, m.half_stroke, top)
+    _comma_tail(pen, m, m.half_stroke + s * 1.6, top)
 
 
 def plus(pen, m: Metrics) -> None:
@@ -111,7 +108,6 @@ def asterisk(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
     cy = cap * 0.72
     r = cap * 0.20
-    import math
     for k in range(3):                                   # three crossing strokes -> 6 arms
         a = math.radians(60 * k + 90)
         dx, dy = r * math.cos(a), r * math.sin(a)
@@ -120,20 +116,20 @@ def asterisk(pen, m: Metrics) -> None:
 
 def numbersign(pen, m: Metrics) -> None:
     cap = m.cap_height
-    w = cap * 0.62
-    # two verticals (slightly sheared look via vertical bars) + two horizontals
-    vstem(pen, m, w * 0.34, 0, cap)
-    vstem(pen, m, w * 0.66, 0, cap)
-    hbar(pen, m, 0, w, cap * 0.64)
-    hbar(pen, m, 0, w, cap * 0.36)
+    w = cap * 0.68
+    half = cap * 0.14                    # equal gaps: the middle counter is a square
+    for side in (-1, 1):
+        vstem(pen, m, w / 2 + side * half, 0, cap)
+        hbar(pen, m, 0, w, cap / 2 + side * half)
 
 
 def percent(pen, m: Metrics) -> None:
     cap = m.cap_height
-    r = cap * 0.16
+    r = cap * 0.20
+    w = cap * 0.96
     draw_ring(pen, r, cap - r, r, m.stroke)              # upper-left ring
-    draw_ring(pen, cap * 0.62 - r + r, r, r, m.stroke)   # lower-right ring
-    diag(pen, m, (cap * 0.62, cap), (0.0, 0.0))          # slash through
+    draw_ring(pen, w - r, r, r, m.stroke)                # lower-right ring
+    diag(pen, m, (w * 0.75, cap), (w * 0.25, 0.0))       # slash between them
 
 
 def dollar(pen, m: Metrics) -> None:
@@ -149,52 +145,35 @@ def dollar(pen, m: Metrics) -> None:
 
 
 def ampersand(pen, m: Metrics) -> None:
-    # Self-crossing knot: two strokes cross in an X (UL->LR and UR->LL); a semicircle
-    # over the top closes the UPPER loop, a wider one under the bottom closes the LARGER
-    # lower bowl, and a tail flicks out from the lower-right to a ball terminal. The two
-    # loops are kept round and close in size (congruent), and the crossing strokes use
-    # perpendicular caps so the hs joint discs weld every terminal cleanly -- no fangs.
-    cap = m.cap_height
-    rt, rb = 0.17 * cap, 0.25 * cap          # upper-loop / lower-bowl centreline radii
-    cxt, cxb = 0.34 * cap, 0.38 * cap        # loop centre x (slight lean, like a written &)
-    cyt = 0.86 * cap - rt                    # upper loop: top edge near cap height
-    cyb = rb                                 # lower bowl: bottom edge on the baseline
-    ul = (cxt - rt, cyt)                     # upper-left  (top of the '\' stroke)
-    ur = (cxt + rt, cyt)                     # upper-right (top of the '/' stroke)
-    ll = (cxb - rb, cyb)                     # lower-left  (foot of the '/' stroke)
-    lr = (cxb + rb, cyb)                     # lower-right (foot of the '\' stroke)
-    draw_stroke(pen, ul, lr, m.stroke)       # the X: '\' upper-left -> lower-right
-    draw_stroke(pen, ur, ll, m.stroke)       # the X: '/' upper-right -> lower-left
-    carc(pen, m, cxt, cyt, rt, 0, 180)       # upper loop (semicircle over the top)
-    carc(pen, m, cxb, cyb, rb, 180, 360)     # lower bowl (semicircle under the bottom)
-    for pt in (ul, ur, ll, lr):
-        joint(pen, m, *pt)
-    tip = (0.76 * cap, 0.34 * cap)           # tail terminal
-    draw_stroke(pen, lr, tip, m.stroke)      # tail flicking out from the lower-right
-    joint(pen, m, *lr)
-    draw_disc(pen, tip[0], tip[1], m.half_stroke)
+    # A figure-eight belt round two circles: the crossing strokes are true tangents of
+    # both loops, so nothing kinks. A square-cut tail leaves the bowl radially.
+    cap, hs = m.cap_height, m.half_stroke
+    rt, rb = cap * 0.14, cap * 0.21      # centreline radii
+    cxb = rb + hs
+    top, bot = (cxb - cap * 0.02, cap - hs - rt), (cxb, hs + rb)
+    axis, wrap = crossed_belt_angle(top, rt, bot, rb)
+    carc(pen, m, *top, rt, axis - wrap, axis + wrap)
+    carc(pen, m, *bot, rb, axis + 180 - wrap, axis + 180 + wrap)
+    for side in (-1, 1):
+        a = axis + side * wrap
+        draw_stroke(pen, arc_pt(*top, rt, a), arc_pt(*bot, rb, a + 180), m.stroke)
+    draw_stroke(pen, arc_pt(*bot, rb, 20), arc_pt(*bot, rb + cap * 0.20, 20), m.stroke)
 
 
 def at(pen, m: Metrics) -> None:
-    # Outer shell open at the lower-right with a short ball-terminal tail flicking out,
-    # wrapping a legible single-story 'a' (bowl ring + right stem) that keeps a clear
-    # counter and an even moat from the shell. draw_stroke gives the tail a clean cap.
-    import math
+    # A single-story 'a' whose stem curls out into the shell in one unbroken stroke.
     cap, hs = m.cap_height, m.half_stroke
-    cx = cy = cap * 0.5
-    R = cap * 0.43                                       # outer shell centreline radius
-    a0, a1 = -42, 250                                    # open at the lower-right
-    carc(pen, m, cx, cy, R, a0, a1)
-    start = arc_pt(cx, cy, R, a0)                        # shell's lower-right end
-    ta = math.radians(a0 - 6)                            # tail flicks slightly further down
-    tip = (cx + R * 1.32 * math.cos(ta), cy + R * 1.32 * math.sin(ta))
-    draw_stroke(pen, start, tip, m.stroke)
-    joint(pen, m, *start)
-    draw_disc(pen, tip[0], tip[1], hs)
-    rb = cap * 0.20                                      # inner 'a' bowl (outer radius)
-    bx = cx - cap * 0.03
-    ring(pen, m, bx, cy, rb)
-    vstem(pen, m, bx + rb - hs, cy - rb, cy + rb)        # 'a' right stem
+    c = cap / 2
+    rb = cap * 0.20                      # inner bowl, outer radius
+    bx = c - cap * 0.05
+    stem_x = bx + rb - hs
+    wall_x = cap - hs
+    curl = (wall_x - stem_x) / 2
+    ring(pen, m, bx, c, rb)
+    # stem top meets the bowl exactly at the stem's left edge: no sliver of a notch
+    vstem(pen, m, stem_x, c, c + math.sqrt(rb * rb - (rb - m.stroke) ** 2))
+    carc(pen, m, stem_x + curl, c, curl, 180, 360)
+    arc(pen, m, c, c, c, 0, 295)
 
 
 PUNCTUATION: list[GlyphDef] = [

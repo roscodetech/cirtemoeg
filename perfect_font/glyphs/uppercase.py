@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import math
+
 from perfect_font import geometry as g
 from perfect_font.glyphs.base import FLAT, ROUND, GlyphDef
+from perfect_font.glyphs.joins import arm, corner_diag, slant_width, zed
 from perfect_font.glyphs.parts import (
     arc,
     arc_pt,
@@ -13,13 +16,12 @@ from perfect_font.glyphs.parts import (
     half_bottom,
     half_right,
     hbar,
-    joint,
     ring,
     vstem,
 )
 from perfect_font.glyphs.strokes import draw_chevron
 from perfect_font.metrics import Metrics
-from perfect_font.pens import draw_stroke
+from perfect_font.pens import draw_polygon, draw_stroke
 
 
 def _C_arc(pen, m: Metrics, r: float) -> None:
@@ -40,12 +42,11 @@ def A(pen, m: Metrics) -> None:
 
 
 def B(pen, m: Metrics) -> None:
-    cap, s, hs = m.cap_height, m.stroke, m.half_stroke
-    r = cap / 4  # two equal bowls, each a semicircle of height cap/2, meeting at mid
-    vstem(pen, m, hs, 0, cap)
-    half_right(pen, m, s, cap - r, r)  # top bowl, flat side on stem right edge
-    half_right(pen, m, s, r, r)        # bottom bowl
-    hbar(pen, m, hs, s + hs, cap / 2)  # tie bowls to stem at the waist
+    cap, s = m.cap_height, m.stroke
+    r = (cap + s) / 4  # equal bowls that share exactly one stroke at the waist
+    vstem(pen, m, m.half_stroke, 0, cap)
+    half_right(pen, m, s, cap - r, r)
+    half_right(pen, m, s, r, r)
 
 
 def C(pen, m: Metrics) -> None:
@@ -76,16 +77,10 @@ def F(pen, m: Metrics) -> None:
 
 
 def G(pen, m: Metrics) -> None:
-    cap, hs = m.cap_height, m.half_stroke
-    r = cap / 2
-    a_term = 318  # lower-right terminal angle for the C opening
-    arc(pen, m, r, r, r, 55, a_term)          # the C
-    tx, ty = arc_pt(r, r, r - hs, a_term)     # arc stroke centerline terminal
-    bar_y = cap * 0.44
-    vstem(pen, m, tx, ty, bar_y)              # vertical rising from the arc terminal
-    hbar(pen, m, cap * 0.46, tx, bar_y)       # bar reaching inward to centre
-    joint(pen, m, tx, ty)
-    joint(pen, m, tx, bar_y)
+    r = m.cap_height / 2
+    # C's circle carried round to 3 o'clock, where its flat end is the bar's top edge.
+    arc(pen, m, r, r, r, 55, 360)
+    hbar(pen, m, r, 2 * r - m.half_stroke, r - m.half_stroke)
 
 
 def H(pen, m: Metrics) -> None:
@@ -111,16 +106,12 @@ def J(pen, m: Metrics) -> None:
 
 
 def K(pen, m: Metrics) -> None:
-    cap, hs = m.cap_height, m.half_stroke
-    w = cap * 0.62
-    vstem(pen, m, hs, 0, cap)
-    # arms meet at a junction inside the stem; diag gives horizontal flush cuts so the tips
-    # land exactly on the cap line / baseline (no perpendicular-cap spike past them). The
-    # junction sits near the stem's right edge so the wide diagonal cuts stay within the stem.
-    junc = (m.stroke * 0.72, cap * 0.48)
-    diag(pen, m, junc, (w, cap))
-    diag(pen, m, junc, (w, 0))
-    joint(pen, m, *junc)
+    cap, s = m.cap_height, m.stroke
+    vstem(pen, m, m.half_stroke, 0, cap)
+    crotch = (s * 1.45, cap * 0.48)
+    tip_x = cap * 0.70
+    arm(pen, m, crotch, (tip_x, cap), m.half_stroke)
+    arm(pen, m, crotch, (tip_x, 0), m.half_stroke)
 
 
 def L(pen, m: Metrics) -> None:
@@ -143,7 +134,7 @@ def N(pen, m: Metrics) -> None:
     w = cap * 0.68
     vstem(pen, m, hs, 0, cap)
     vstem(pen, m, w - hs, 0, cap)
-    diag(pen, m, (hs, cap), (w - hs, 0))
+    corner_diag(pen, m, (0, cap), (w, 0))
 
 
 def O(pen, m: Metrics) -> None:
@@ -159,20 +150,23 @@ def P(pen, m: Metrics) -> None:
 
 
 def Q(pen, m: Metrics) -> None:
-    cap = m.cap_height
-    r = cap / 2
+    r, hs = m.cap_height / 2, m.half_stroke
     ring(pen, m, r, r, r)
-    diag(pen, m, (cap * 0.58, cap * 0.30), (cap * 0.96, -cap * 0.02))
+    # tail: a 45-degree spoke, square-cut, whose lowest corner sits on the baseline
+    r_out = r * math.sqrt(2) - hs
+    draw_stroke(pen, arc_pt(r, r, r * 0.46, -45), arc_pt(r, r, r_out, -45), m.stroke)
 
 
 def R(pen, m: Metrics) -> None:
-    cap, s = m.cap_height, m.stroke
+    cap, s, hs = m.cap_height, m.stroke, m.half_stroke
     r = cap * 0.28
-    w = s + r
-    vstem(pen, m, m.half_stroke, 0, cap)
+    vstem(pen, m, hs, 0, cap)
     half_right(pen, m, s, cap - r, r)
-    diag(pen, m, (s, cap - 2 * r), (w + r * 0.2, 0))
-    joint(pen, m, s, cap - 2 * r)
+    # leg springs from inside the bowl's lower stroke, so its flat top never shows
+    top_y = cap - 2 * r + hs
+    tip_x = s + r + cap * 0.03
+    h = slant_width(s, tip_x - 2 * s, top_y)
+    draw_polygon(pen, [(hs, top_y), (hs + h, top_y), (tip_x, 0), (tip_x - h, 0)])
 
 
 def S(pen, m: Metrics) -> None:
@@ -224,21 +218,22 @@ def X(pen, m: Metrics) -> None:
 
 
 def Y(pen, m: Metrics) -> None:
-    cap = m.cap_height
-    w = cap * 0.66
-    mid = cap * 0.5
-    diag(pen, m, (0.0, cap), (w / 2, mid))
-    diag(pen, m, (w, cap), (w / 2, mid))
-    vstem(pen, m, w / 2, 0, mid)
-    joint(pen, m, w / 2, mid)
+    cap, hs = m.cap_height, m.half_stroke
+    w = cap * 0.80
+    xc, mid = w / 2, cap * 0.5
+    vstem(pen, m, xc, 0, mid)
+    # each arm's outer edge lands on the stem's top corner; inner edges meet on the axis
+    h = slant_width(m.stroke, xc - hs, cap - mid)
+    notch = mid + (h - hs) * (cap - mid) / (xc - hs)
+    for side in (-1, 1):
+        draw_polygon(pen, [
+            (xc + side * xc, cap), (xc + side * hs, mid), (xc, mid),
+            (xc, notch), (xc + side * (xc - h), cap),
+        ])
 
 
 def Z(pen, m: Metrics) -> None:
-    cap, hs = m.cap_height, m.half_stroke
-    w = cap * 0.62
-    hbar(pen, m, 0, w, cap - hs)
-    diag(pen, m, (w, cap), (0.0, 0.0))
-    hbar(pen, m, 0, w, hs)
+    zed(pen, m, m.cap_height * 0.70, m.cap_height)
 
 
 UPPERCASE: list[GlyphDef] = [

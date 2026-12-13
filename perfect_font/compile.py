@@ -8,10 +8,39 @@ delegated to skia-pathops, so recipes may overlap freely and be merged at compil
 
 from __future__ import annotations
 
+from copy import deepcopy
 from pathlib import Path
 
 import ufoLib2
 from ufo2ft import compileOTF, compileTTF
+
+
+# TrueType stores curves as many short quadratics on an integer grid. At 1000 units/em the
+# rounding bends their tangents enough to look faceted at display sizes, so the .ttf is
+# written on a finer grid. Proportions are unchanged; .otf cubics do not need it.
+TTF_GRID_SCALE = 4
+
+_SCALED_INFO = (
+    "unitsPerEm", "ascender", "descender", "capHeight", "xHeight",
+    "openTypeOS2TypoAscender", "openTypeOS2TypoDescender", "openTypeOS2TypoLineGap",
+    "openTypeHheaAscender", "openTypeHheaDescender",
+)
+
+
+def _on_finer_grid(font: ufoLib2.Font, scale: int) -> ufoLib2.Font:
+    """A copy of ``font`` with every dimension multiplied by ``scale``."""
+    out = deepcopy(font)
+    for field in _SCALED_INFO:
+        value = getattr(out.info, field)
+        if value is not None:
+            setattr(out.info, field, value * scale)
+    for glyph in out:
+        glyph.width *= scale
+        for contour in glyph:
+            for point in contour:
+                point.x *= scale
+                point.y *= scale
+    return out
 
 
 def compile_font(
@@ -27,7 +56,10 @@ def compile_font(
         if fmt == "otf":
             tt = compileOTF(font, removeOverlaps=True, overlapsBackend="pathops")
         elif fmt == "ttf":
-            tt = compileTTF(font, removeOverlaps=True, overlapsBackend="pathops")
+            tt = compileTTF(
+                _on_finer_grid(font, TTF_GRID_SCALE),
+                removeOverlaps=True, overlapsBackend="pathops",
+            )
         else:  # pragma: no cover - defensive
             raise ValueError(f"unsupported format {fmt!r}")
         target = out_dir / f"{stem}.{fmt}"

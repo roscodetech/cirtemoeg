@@ -131,10 +131,10 @@ verify writes with ls/grep and outputs with a real file read before trusting.
 Rendered all 75 glyphs at 170px (sweepU/sweepL) + zooms. Status of junctions vs the
 "smoothness like 5" standard:
 - [x] r shoulder: jutting flat terminal -> ended arc at +20deg (clean up-right arm). DONE.
-- [ ] B: waist join slightly pinched/uneven (zoom at 600px, even the two bowls).
-- [ ] G: spur/bar junction -- verify at 600px for facet.
-- [ ] f: top hook terminal blunt (acceptable but could ease); crossbar junction ok.
-- [ ] g / j tails: terminals blunt (acceptable, low priority).
+- [x] B: waist join slightly pinched/uneven (zoom at 600px, even the two bowls).
+- [x] G: spur/bar junction -- verify at 600px for facet.
+- [x] f: top hook terminal blunt (acceptable but could ease); crossbar junction ok.
+- [x] g / j tails: terminals blunt (acceptable, low priority).
 - Uppercase A C D E F H I J K L M N O P Q R S T U V W X Y Z: clean at 170px.
 - Lowercase a b c d e h i k l m n o p q s t u v w x y z: clean at 170px.
 - Digits 0-9: clean (2/4/6/8/9 all rebuilt this session).
@@ -235,3 +235,16 @@ Fixed the three reported defects, then ran a quantitative symmetry audit over al
   whose foot is buried inside the base bar, so the base bar's own square corner is the clean
   bottom-left; arc welded to the spine at the terminal (shoulder stays crisp).
 - digit_lab.py added. Both still [0,700]. 82 tests pass; font rebuilt.
+
+## Join rebuild + smooth TTF curves (2026-12-14)
+- [x] General gate first: tests/test_outline_quality.py merges each glyph and fails on any
+  straight edge under 12u (a nub), at strokes 64/88/104. It found every visible nub.
+- [x] New glyphs/joins.py (exact corners + tangents). Rebuilt B G K N Q R Y Z, e k z,
+  2 3 5 6 7 9, ? & @ # % and the quotes; y lost a redundant disc. 9 is exactly 6 rotated.
+- [x] f/g/j ends: kept square on purpose, now that every other stroke end matches them.
+- [x] TTF curves were faceted (1000-unit rounding): .ttf now on a 4x grid.
+- [x] Spacing used control points, not ink (c had 79u on its left instead of 64). Fixed.
+- [x] Stroke capped at 30% of cap height with a clear error.
+- [ ] Mono: O G Q @ % M W are wider than the 600 cell and collide. Needs a decision:
+  narrower Mono-only forms, or a wider cell.
+- [ ] Kerning, missing characters, optical tuning, pixel variant.

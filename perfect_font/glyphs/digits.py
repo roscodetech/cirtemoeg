@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import math
+
 from perfect_font.glyphs.base import ROUND, GlyphDef
-from perfect_font.glyphs.parts import arc, arc_pt, carc, diag, hbar, joint, ring, vstem
+from perfect_font.glyphs.joins import slant_width, tangent_angle, zed
+from perfect_font.glyphs.parts import arc, arc_pt, carc, hbar, ring, vstem
 from perfect_font.metrics import Metrics
-from perfect_font.pens import draw_polygon, draw_stadium_ring, draw_stroke
+from perfect_font.pens import draw_polygon, draw_stadium_ring
 
 
 def zero(pen, m: Metrics) -> None:
@@ -32,35 +35,31 @@ def one(pen, m: Metrics) -> None:
 
 
 def two(pen, m: Metrics) -> None:
-    cap, hs, s = m.cap_height, m.half_stroke, m.stroke
-    r = cap * 0.27                                      # arc CENTRELINE radius
-    w = cap * 0.58
-    cyy = cap - r - hs                                  # arc OUTER top == cap exactly
-    cx = w - r - hs
-    a_end = -42                                         # arc terminal angle (the shoulder)
-    # Diagonal spine: a constant-width stroke from the arc terminal down into the base bar
-    # (foot buried near the left so the base bar's own square corner is the clean bottom-left).
-    term = arc_pt(cx, cyy, r, a_end)                   # arc CENTRELINE terminal
-    foot = (hs + cap * 0.04, hs)                       # foot sits inside the base bar
-    draw_stroke(pen, term, foot, s)
-    joint(pen, m, *foot)
-    carc(pen, m, cx, cyy, r, 195, a_end, cap1=True)    # arc; welded to the spine at the terminal
-    joint(pen, m, *term)
-    hbar(pen, m, 0, w, hs)                             # base bar -> clean square bottom-left
+    cap, s = m.cap_height, m.stroke
+    w = cap * 0.60                       # same width as 0
+    r_out = w / 2
+    r_in = r_out - s
+    cx, cy = r_out, cap - r_out
+    # The spine leaves the bowl on a true tangent (no shoulder kink) and its inner edge
+    # runs to the bottom-left corner of the base bar.
+    a_end = tangent_angle((cx, cy), r_in, (0, 0))
+    inner, outer = arc_pt(cx, cy, r_in, a_end), arc_pt(cx, cy, r_out, a_end)
+    h = slant_width(s, *inner)
+    arc(pen, m, cx, cy, r_out, 180, a_end)
+    draw_polygon(pen, [inner, outer, (h, 0), (0, 0)])
+    draw_polygon(pen, [(0, 0), (w, 0), (w, s), (inner[0] * s / inner[1], s)])
 
 
 def three(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
     r = (cap - m.stroke) / 4  # centreline radius so OUTER edges sit on [0, cap] (no overshoot)
     cx = r + hs
-    top_cy = cap - hs - r
-    bot_cy = hs + r
-    carc(pen, m, cx, top_cy, r, 150, -90, cap1=True)  # upper bowl -> waist
-    carc(pen, m, cx, bot_cy, r, 90, -150)             # waist -> lower bowl
+    carc(pen, m, cx, cap - hs - r, r, 150, -90)  # upper bowl -> waist
+    carc(pen, m, cx, hs + r, r, 90, -150)        # waist -> lower bowl
+    hbar(pen, m, cx - hs, cx, cap / 2)           # square-cut waist
 
 
 def four(pen, m: Metrics) -> None:
-    import math
     cap, hs = m.cap_height, m.half_stroke
     s = m.stroke
     w = cap * 0.62
@@ -89,42 +88,28 @@ def four(pen, m: Metrics) -> None:
 
 
 def five(pen, m: Metrics) -> None:
-    cap, hs = m.cap_height, m.half_stroke
-    w = cap * 0.56
-    r = cap * 0.30
-    cx = r
-    stem_foot = cap * 0.52
-    bowl_cy = r + hs                         # bowl OUTER bottom on the baseline (no overshoot)
-    vstem(pen, m, hs, stem_foot, cap)        # upper-left stem (flat top at cap)
-    hbar(pen, m, hs, w, cap - hs)            # top bar (sits at cap-hs, no spike)
-    joint(pen, m, hs, cap - hs)
-    # lower bowl: an arc bulging right. Start at the stem foot (overlap) and sweep down
-    # round the bottom and up to the lower-left aperture.
-    carc(pen, m, cx, bowl_cy, r, 135, -150, cap0=True, cap1=True)
-    joint(pen, m, hs, stem_foot)
+    cap, hs, s = m.cap_height, m.half_stroke, m.stroke
+    r = cap * 0.32                       # same bowl as 6 and 9
+    a0 = 135
+    # The bowl's inner edge starts exactly at the stem's bottom-right corner.
+    dx, dy = arc_pt(0, 0, r - s, a0)
+    cx = s - dx
+    vstem(pen, m, hs, r + dy, cap)
+    hbar(pen, m, 0, cap * 0.55, cap - hs)
+    arc(pen, m, cx, r, r, a0, -145)
 
 
 def six(pen, m: Metrics) -> None:
-    cap, hs = m.cap_height, m.half_stroke
-    rb = cap * 0.32                 # bowl radius
-    cx = rb
-    bowl_cy = rb
-    ring(pen, m, cx, bowl_cy, rb)   # bowl at the bottom
-    # spine = the bowl's left wall continued straight up, then a top hook curving right.
-    x_left = hs                     # left wall centreline
-    hook_r = rb * 0.92              # top hook radius
-    hook_cy = cap - hook_r - hs     # hook OUTER apex on the cap line (no overshoot)
-    vstem(pen, m, x_left, bowl_cy, hook_cy)             # near-vertical left stem
-    carc(pen, m, x_left + hook_r, hook_cy, hook_r, 180, 20, cap0=True, cap1=True)  # top hook
-    joint(pen, m, x_left, bowl_cy)
+    cap = m.cap_height
+    r = cap * 0.32                       # bowl and top hook are the same circle
+    ring(pen, m, r, r, r)
+    vstem(pen, m, m.half_stroke, r, cap - r)
+    arc(pen, m, r, cap - r, r, 180, 35)
 
 
 def seven(pen, m: Metrics) -> None:
-    cap, hs = m.cap_height, m.half_stroke
-    w = cap * 0.58
-    hbar(pen, m, 0, w, cap - hs)
-    diag(pen, m, (w, cap - hs), (cap * 0.14, 0.0))
-    joint(pen, m, w, cap - hs)
+    cap = m.cap_height
+    zed(pen, m, cap * 0.60, cap, foot_x=cap * 0.10, base=False)
 
 
 def eight(pen, m: Metrics) -> None:
@@ -138,18 +123,12 @@ def eight(pen, m: Metrics) -> None:
 
 
 def nine(pen, m: Metrics) -> None:
-    # 180-deg mirror of six: bowl at the top, right wall continued down, hook curving left.
-    cap, hs = m.cap_height, m.half_stroke
-    rb = cap * 0.32
-    cx = rb
-    bowl_cy = cap - rb
-    ring(pen, m, cx, bowl_cy, rb)         # bowl at the top
-    x_right = 2 * rb - hs                  # right wall centreline
-    hook_r = rb * 0.92
-    hook_cy = hook_r + hs                  # hook OUTER bottom on the baseline (no overshoot)
-    vstem(pen, m, x_right, hook_cy, bowl_cy)            # near-vertical right stem
-    carc(pen, m, x_right - hook_r, hook_cy, hook_r, 0, -160, cap0=True, cap1=True)  # foot hook
-    joint(pen, m, x_right, bowl_cy)
+    # exact 180-degree rotation of six
+    cap = m.cap_height
+    r = cap * 0.32
+    ring(pen, m, r, cap - r, r)
+    vstem(pen, m, 2 * r - m.half_stroke, r, cap - r)
+    arc(pen, m, r, r, r, 0, -145)
 
 
 DIGITS: list[GlyphDef] = [

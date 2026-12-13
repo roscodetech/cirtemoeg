@@ -1,9 +1,8 @@
 """Reusable geometric sub-shapes shared across many glyphs.
 
-Connectivity rule: wherever a centerline arc meets a stem/bar, drop a ``joint`` disc
-(radius = half-stroke) at the shared centerline point. The disc guarantees a solid,
-gap-free join under pathops' union regardless of the meeting angle. Arc endpoints are
-computed with ``arc_pt`` so they land exactly on the stem they should connect to.
+Arc endpoints are computed with ``arc_pt`` so they land exactly on the stroke they meet.
+A ``joint`` disc is only safe where it stays hidden inside both strokes (an arc running
+tangentially into a stem); at any corner it shows as a nub. Use ``joins.py`` there.
 """
 
 from __future__ import annotations

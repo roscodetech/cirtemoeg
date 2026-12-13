@@ -51,3 +51,15 @@ def test_overshoot_seam_applies_when_enabled():
 def test_invalid_parameters_fail_fast(kwargs):
     with pytest.raises(ValueError):
         Metrics(**kwargs)
+
+
+def test_every_glyph_builds_at_the_heaviest_allowed_stroke():
+    from fontTools.pens.recordingPen import RecordingPen
+
+    from perfect_font.glyphs import ALL_GLYPHS
+
+    heaviest = Metrics(cap_height=700, stroke=210)
+    for gdef in ALL_GLYPHS:
+        gdef.recipe(RecordingPen(), heaviest)
+    with pytest.raises(ValueError, match="30% of cap_height"):
+        Metrics(cap_height=700, stroke=212)

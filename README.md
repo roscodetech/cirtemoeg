@@ -56,6 +56,7 @@ pens.py        primitive vocabulary (circle, ring, arc, disc, stroke, stadium)
 glyphs/
   base.py      GlyphDef (declarative recipe = pure fn of Metrics)
   parts.py     shared sub-shapes (stem, bar, half-rings, arcs, bowl band)
+  joins.py     exact corner/tangent joins (K N R Y Z k z 2 7 &)
   strokes.py   chevron — constant-width diagonal join (A V W M K X y ...)
   uppercase.py / lowercase.py / digits.py / punctuation.py
   __init__.py  registry + name↔unicode map + completeness guard
@@ -91,12 +92,21 @@ all equal, and the full set compiles to valid `.otf`/`.ttf` with complete cmap c
   this is lower than typical text faces, so it reads distinctive/long-legged. It is a
   one-parameter change (`cap_height // 2`) if you ever want it taller.
 
-## Status / refinement backlog
+## Outline quality rules
 
-Core forms (straight + round + diagonal) are geometrically exact. A few curved glyphs
-are first-pass and benefit from aesthetic tuning of their arc angles: `g j f t y`, the
-digits `2 3 5 6 9`, the `G` spur and `Q` tail, and `?`. Because every glyph is a short
-declarative recipe, tuning these is a localised, low-risk edit.
+- Strokes meet on shared corner points or true tangents (`glyphs/joins.py`), never under
+  filler discs, so the merged outline has no nubs. `tests/test_outline_quality.py` enforces
+  this on the merged shapes at three stroke weights.
+- Stroke ends are cut square. Only dots, commas and quotes are round.
+- Arcs carry a point at every horizontal/vertical extreme; spacing is measured from ink.
+- The `.ttf` is written at 4000 units/em (the `.otf` at 1000) so its curves stay smooth.
+- Stroke weight can be at most 30% of cap height.
+
+## Known limits
+
+- **Mono:** `O G Q @ % M W` are wider than the 600-unit cell, so they touch or overlap
+  their neighbours.
+- No kerning, accents, curly quotes, long dashes, brackets or currency signs except `$`.
 
 ## Later (not built yet)
 - Pixel/bitmap variant rendered from the same skeletons.

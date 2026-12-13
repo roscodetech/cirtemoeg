@@ -5,16 +5,15 @@ from __future__ import annotations
 import math
 
 from perfect_font.glyphs.base import FLAT, NARROW, ROUND, GlyphDef
+from perfect_font.glyphs.joins import arm, zed
 from perfect_font.glyphs.parts import (
     arc,
-    arc_pt,
     band_radius,
     carc,
     diag,
     half_bottom,
     half_top,
     hbar,
-    joint,
     ring,
     stem_with_tail,
     vstem,
@@ -22,7 +21,7 @@ from perfect_font.glyphs.parts import (
 
 from perfect_font.glyphs.strokes import draw_chevron
 from perfect_font.metrics import Metrics
-from perfect_font.pens import draw_disc, draw_stroke
+from perfect_font.pens import draw_disc
 
 # Descender-tail curl radius (x-height fraction). Shared by g and j so their
 # underhangs are identical -- see ``stem_with_tail``.
@@ -60,17 +59,12 @@ def d(pen, m: Metrics) -> None:
 
 
 def e(pen, m: Metrics) -> None:
-    r = m.x_height / 2
-    cx = cy = r
-    # bowl arc: start at the crossbar's right end, sweep CCW up/left/down to a clean
-    # lower-right terminal -> leaves an open aperture like c.
-    bar_y = cy                     # crossbar on the bowl centre -> equal upper/lower counters
-    # angle on the ring centerline where the bar meets the right wall
-    sin_t = (bar_y - cy) / r
-    a_start = math.degrees(math.asin(max(-1.0, min(1.0, sin_t))))  # right side at bar height
-    arc(pen, m, cx, cy, r, a_start, a_start + 305)  # ~305 deg sweep, open lower-right
-    # crossbar from the left wall to the bar/arc junction on the right
-    hbar(pen, m, m.half_stroke, cx + r, bar_y)
+    r, hs = m.x_height / 2, m.half_stroke
+    # The bowl starts where the crossbar's lower edge meets the circle, so bar and bowl
+    # share that corner; it opens at the lower right exactly like c.
+    a_start = -math.degrees(math.asin(hs / r))
+    arc(pen, m, r, r, r, a_start, 305)
+    hbar(pen, m, hs, r + math.sqrt(r * r - hs * hs), r)
 
 
 def f(pen, m: Metrics) -> None:
@@ -127,11 +121,11 @@ def j(pen, m: Metrics) -> None:
 
 def k(pen, m: Metrics) -> None:
     x, s = m.x_height, m.stroke
-    w = x * 0.72
     vstem(pen, m, m.half_stroke, 0, m.ascender)
-    diag(pen, m, (s, x * 0.42), (w, x))
-    diag(pen, m, (s, x * 0.42), (w, 0))
-    joint(pen, m, s, x * 0.42)
+    crotch = (s * 1.45, x * 0.48)  # same construction as K
+    tip_x = x * 0.92
+    arm(pen, m, crotch, (tip_x, x), m.half_stroke)
+    arm(pen, m, crotch, (tip_x, 0), m.half_stroke)
 
 
 def m(pen, mm: Metrics) -> None:
@@ -248,15 +242,10 @@ def y(pen, m: Metrics) -> None:
     diag(pen, m, (w, xh), (w / 2 + (w / 2) * (m.descender / xh), m.descender))
     # left diagonal meets it at the baseline vee
     diag(pen, m, (0.0, xh), (w / 2, 0.0))
-    joint(pen, m, w / 2, 0.0)
 
 
 def z(pen, m: Metrics) -> None:
-    xh, hs = m.x_height, m.half_stroke
-    w = xh * 0.74
-    hbar(pen, m, 0, w, xh - hs)
-    diag(pen, m, (w, xh), (0.0, 0.0))
-    hbar(pen, m, 0, w, hs)
+    zed(pen, m, m.x_height * 0.86, m.x_height)
 
 
 def _l(pen, m: Metrics) -> None:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ufoLib2
 from fontTools.misc.transform import Offset
-from fontTools.pens.boundsPen import ControlBoundsPen
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.transformPen import TransformPen
 
@@ -22,7 +22,7 @@ def _draw_into(font_glyph, gdef: GlyphDef, metrics: Metrics, *, mono: bool) -> i
     recording = RecordingPen()
     gdef.recipe(recording, metrics)
 
-    bounds_pen = ControlBoundsPen(None)
+    bounds_pen = BoundsPen(None)
     recording.replay(bounds_pen)
     if bounds_pen.bounds is None:  # pragma: no cover - defensive
         raise ValueError(f"glyph {gdef.name!r} produced no contours")

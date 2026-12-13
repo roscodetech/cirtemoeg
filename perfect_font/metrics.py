@@ -20,6 +20,10 @@ from dataclasses import dataclass
 # k = 4/3 * (sqrt(2) - 1). Centralised here so every "true circle" is identical.
 KAPPA = 0.5522847498307936
 
+# Heaviest stroke (fraction of cap height) at which every glyph can still be constructed;
+# beyond it the two loops of '&' collide.
+MAX_STROKE_RATIO = 0.30
+
 
 @dataclass(frozen=True)
 class Metrics:
@@ -51,6 +55,12 @@ class Metrics:
         if self.stroke >= self.x_height:
             raise ValueError(
                 f"stroke ({self.stroke}) must be smaller than x_height ({self.x_height})"
+            )
+
+        if self.stroke > self.cap_height * MAX_STROKE_RATIO:
+            raise ValueError(
+                f"stroke ({self.stroke}) must be at most {MAX_STROKE_RATIO:.0%} of "
+                f"cap_height ({self.cap_height})"
             )
 
     # ---- derived invariants (cannot drift) ----

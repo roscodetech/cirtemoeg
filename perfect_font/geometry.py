@@ -17,6 +17,8 @@ Point = tuple[float, float]
 Segment = tuple
 Contour = list[Segment]
 
+ARC_EPSILON = 1e-6  # radians: ignore a quadrant cut this close to an arc's own end
+
 
 def circle_contour(cx: float, cy: float, r: float, ccw: bool = True) -> Contour:
     """A true circle as four cubic quarter-arcs (canonical kappa construction)."""
@@ -42,18 +44,20 @@ def circle_contour(cx: float, cy: float, r: float, ccw: bool = True) -> Contour:
 def _arc_curves(cx: float, cy: float, r: float, a0: float, a1: float) -> tuple[Point, list[Segment]]:
     """Cubic-Bezier approximation of the arc from angle a0 to a1 (radians).
 
-    Splits into sub-arcs <= 90 deg; per-segment handle length = 4/3*tan(dt/4)*r.
-    Returns (start_point, [curve segments]).
+    Splits at every multiple of 90 deg, so each horizontal/vertical extreme carries an
+    on-curve point (exact bounds, clean rasterising) and no sub-arc exceeds 90 deg.
+    Per-segment handle length = 4/3*tan(dt/4)*r. Returns (start_point, [curve segments]).
     """
-    sweep = a1 - a0
-    n = max(1, math.ceil(abs(sweep) / (math.pi / 2)))
-    dt = sweep / n
-    k = 4.0 / 3.0 * math.tan(dt / 4.0)
+    quarter = math.pi / 2
+    lo, hi = min(a0, a1), max(a0, a1)
+    first, last = math.floor(lo / quarter) + 1, math.ceil(hi / quarter) - 1
+    cuts = [q * quarter for q in range(first, last + 1)
+            if lo + ARC_EPSILON < q * quarter < hi - ARC_EPSILON]
+    stops = [a0, *(cuts if a1 >= a0 else reversed(cuts)), a1]
     start = (cx + r * math.cos(a0), cy + r * math.sin(a0))
     segs: list[Segment] = []
-    for i in range(n):
-        b0 = a0 + dt * i
-        b1 = a0 + dt * (i + 1)
+    for b0, b1 in zip(stops, stops[1:]):
+        k = 4.0 / 3.0 * math.tan((b1 - b0) / 4.0)
         p0 = (cx + r * math.cos(b0), cy + r * math.sin(b0))
         p3 = (cx + r * math.cos(b1), cy + r * math.sin(b1))
         c1 = (p0[0] - k * r * math.sin(b0), p0[1] + k * r * math.cos(b0))
