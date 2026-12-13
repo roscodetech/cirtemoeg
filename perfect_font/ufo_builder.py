@@ -10,7 +10,7 @@ from fontTools.pens.transformPen import TransformPen
 
 from perfect_font import spacing
 from perfect_font.glyphs.base import GlyphDef
-from perfect_font.kerning import KERNING
+from perfect_font.kerning import kern_pairs
 from perfect_font.metrics import Metrics
 
 
@@ -32,7 +32,7 @@ def _draw_into(font_glyph, gdef: GlyphDef, metrics: Metrics, *, mono: bool) -> i
     x0, y0, x1, y1 = bounds_pen.bounds
     if gdef.box is not None and not mono:
         x0, x1 = gdef.box(metrics)
-    advance, dx = spacing.place(metrics, gdef.spacing, (x0, y0, x1, y1), mono=mono)
+    advance, dx = spacing.place(metrics, (x0, y0, x1, y1), mono=mono)
     recording.replay(TransformPen(font_glyph.getPen(), Offset(dx, 0)))
     return advance
 
@@ -69,9 +69,7 @@ def build_ufo(
             glyph.unicodes = [gdef.unicode]
 
     if not mono:
-        names = {gdef.name for gdef in glyphdefs}
-        for pair, units in KERNING.items():
-            if names.issuperset(pair):
-                font.kerning[pair] = round(units * metrics.unit)
+        letters = [g.name for g in glyphdefs if g.unicode and chr(g.unicode).isalpha()]
+        font.kerning.update(kern_pairs(font, letters, metrics))
 
     return font

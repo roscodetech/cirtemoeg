@@ -15,7 +15,7 @@ M = Metrics()
 U = M.unit
 
 WIDTHS = {
-    1: "il", 4: "crs", 5: "abdeghjknopquvxyzftJ", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
+    1: "il", 2.5: "j", 4: "crs", 5: "abdeghknopquvxyzftJ", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
     8: "C", 9: "mwM", 10: "GOQ", 12: "W",
 }
 
@@ -42,7 +42,7 @@ def same_shape(a: pathops.Path, b: pathops.Path) -> bool:
 
 
 @pytest.mark.parametrize("units,char", [(w, c) for w, cs in WIDTHS.items() for c in cs])
-def test_width_is_a_whole_number_of_units(units, char):
+def test_width_is_on_the_grid(units, char):
     x0, _, x1, _ = outline(char).bounds
     assert x1 - x0 == pytest.approx(units * U, abs=0.6)
 
@@ -63,7 +63,7 @@ def test_related_letters_are_one_shape_turned(a, b, turn):
 
 def test_bowl_letters_and_digits_share_their_advance():
     font = build_ufo(list(REGISTRY.values()), M, mono=False)
-    assert len({font[REGISTRY[c].name].width for c in "abcdeopqg"}) == 1
+    assert len({font[REGISTRY[c].name].width for c in "abdeopqg"}) == 1
     assert len({font[g.name].width for g in DIGITS}) == 1
 
 

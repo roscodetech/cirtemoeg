@@ -6,7 +6,7 @@ import math
 
 from fontTools.pens.transformPen import TransformPen
 
-from perfect_font.glyphs.base import FLAT, MONO_WIDTH, NARROW, ROUND, GlyphDef
+from perfect_font.glyphs.base import MONO_WIDTH, GlyphDef
 from perfect_font.glyphs.joins import corner_diag, crossed_belt_angle
 from perfect_font.glyphs.parts import arc, arc_pt, carc, diag, ess, hbar, ring, vstem
 from perfect_font.metrics import Metrics
@@ -187,25 +187,25 @@ def _mono_at(pen, m: Metrics) -> None:
 
 
 PUNCTUATION: list[GlyphDef] = [
-    GlyphDef("space", 0x20, lambda *_: None, NARROW, is_blank=True),
-    GlyphDef("period", 0x2E, period, NARROW),
-    GlyphDef("comma", 0x2C, comma, NARROW),
-    GlyphDef("colon", 0x3A, colon, NARROW),
-    GlyphDef("semicolon", 0x3B, semicolon, NARROW),
-    GlyphDef("exclam", 0x21, exclam, NARROW),
-    GlyphDef("question", 0x3F, question, NARROW),
-    GlyphDef("hyphen", 0x2D, hyphen, NARROW),
-    GlyphDef("parenleft", 0x28, parenleft, NARROW),
-    GlyphDef("parenright", 0x29, parenright, NARROW),
-    GlyphDef("slash", 0x2F, slash, NARROW),
-    GlyphDef("quotesingle", 0x27, quotesingle, NARROW),
-    GlyphDef("quotedbl", 0x22, quotedbl, NARROW),
-    GlyphDef("plus", 0x2B, plus, FLAT),
-    GlyphDef("equal", 0x3D, equal, FLAT),
-    GlyphDef("asterisk", 0x2A, asterisk, NARROW),
-    GlyphDef("numbersign", 0x23, numbersign, FLAT),
-    GlyphDef("percent", 0x25, percent, ROUND, mono_recipe=_mono_percent),
-    GlyphDef("dollar", 0x24, dollar, ROUND),
-    GlyphDef("ampersand", 0x26, ampersand, ROUND),
-    GlyphDef("at", 0x40, at, ROUND, mono_recipe=_mono_at),
+    GlyphDef("space", 0x20, lambda *_: None, is_blank=True),
+    GlyphDef("period", 0x2E, period),
+    GlyphDef("comma", 0x2C, comma),
+    GlyphDef("colon", 0x3A, colon),
+    GlyphDef("semicolon", 0x3B, semicolon),
+    GlyphDef("exclam", 0x21, exclam),
+    GlyphDef("question", 0x3F, question),
+    GlyphDef("hyphen", 0x2D, hyphen),
+    GlyphDef("parenleft", 0x28, parenleft),
+    GlyphDef("parenright", 0x29, parenright),
+    GlyphDef("slash", 0x2F, slash),
+    GlyphDef("quotesingle", 0x27, quotesingle),
+    GlyphDef("quotedbl", 0x22, quotedbl),
+    GlyphDef("plus", 0x2B, plus),
+    GlyphDef("equal", 0x3D, equal),
+    GlyphDef("asterisk", 0x2A, asterisk),
+    GlyphDef("numbersign", 0x23, numbersign),
+    GlyphDef("percent", 0x25, percent, mono_recipe=_mono_percent),
+    GlyphDef("dollar", 0x24, dollar),
+    GlyphDef("ampersand", 0x26, ampersand),
+    GlyphDef("at", 0x40, at, mono_recipe=_mono_at),
 ]

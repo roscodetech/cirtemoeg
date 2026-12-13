@@ -37,11 +37,8 @@ class Metrics:
     overshoot: int = 18          # applied to round/pointed extrema WHEN enabled
     overshoot_enabled: bool = False
 
-    # --- proportional spacing sidebearings ---
-    side_flat: int = 100     # straight-sided glyphs (H, n, l): 1 unit
-    side_round: int = 50     # round-sided glyphs (o, c, O): 1/2 unit
-    side_narrow: int = 50    # f, r, t, punctuation: 1/2 unit
-    side_diagonal: int = 25  # slanted sides (A, V, y) and T: 1/4 unit
+    # --- proportional spacing ---
+    side: int = 75           # every glyph, both sides: half the letter gap
 
     # --- monospace cell ---
     mono_advance: int = 800
@@ -70,6 +67,11 @@ class Metrics:
         """The grid module: 1/10 of cap height. Every width is a whole number of units and
         the default stroke is exactly one."""
         return self.cap_height / 10
+
+    @property
+    def gap(self) -> int:
+        """Nearest ink to nearest ink between any two letters: 1.5 units."""
+        return 2 * self.side
 
     @property
     def x_height(self) -> int:

@@ -61,6 +61,7 @@ glyphs/
   uppercase.py / lowercase.py / digits.py / punctuation.py
   __init__.py  registry + name↔unicode map + completeness guard
 spacing.py     proportional sidebearings | monospace centred advance
+kerning.py     one equal gap for every letter pair, computed from outlines
 ufo_builder.py declarative recipes -> ufoLib2.Font (normalised, spaced)
 compile.py     ufo2ft -> .otf/.ttf with skia-pathops overlap removal
 proof.py       Pillow specimen renderer
@@ -99,7 +100,7 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 | Units wide | Letters |
 |---|---|
 | 1 | `i l` |
-| 4 | `c r s` (`c` is spaced as 5, like `o`) |
+| 4 | `c r s` |
 | 5 | `a b d e f g h j k n o p q t u v x y z J` |
 | 6 | `B E F L P R S` and every digit's box |
 | 7 | `A D H K N T U V X Y Z` |
@@ -113,7 +114,10 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 - Where a curve meets a full-height stem (`a b d g h m n p q r u`) the step beside it is
   exactly 1/10 of x-height. `b d p q` are one shape turned, and so are `n u`.
 - Openings are cut on the 3-4-5 triangle, so stroke ends land on whole or half units.
-- Gaps between letters: straight-straight 2, straight-round 1.5, round-round 1.
+- **One letter gap: 1.5 units**, nearest ink to nearest ink, for every Sans pair. Each side
+  carries 0.75 and `kerning.py` computes the shift for every pair from the outlines (ink
+  within 1 unit of height counts as facing; no pair closes up by more than 3).
+- `j`'s tail is half of `g`'s and reaches 1.5 left, so it stops at the previous letter's edge.
 - **Mono:** 8-unit cell. `C G M O Q W m w % @` have narrower 7-unit Mono drawings, so the
   round ones are stadiums, not circles; `@` is scaled down and therefore lighter.
 
@@ -131,7 +135,7 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 
 ## Known limits
 
-- Kerning covers only the common pairs (`AV`, `To`, `LT`...). No accents, curly quotes, long dashes, brackets or currency signs except `$`.
+- Kerning covers letter pairs only, not punctuation. No accents, curly quotes, long dashes, brackets or currency signs except `$`.
 
 ## Later (not built yet)
 - Pixel/bitmap variant rendered from the same skeletons.

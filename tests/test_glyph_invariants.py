@@ -152,10 +152,10 @@ def test_f_and_t_crossbars_match(m):
     assert abs(crossbar_width("f") - crossbar_width("t")) < TOL
 
 
-def test_g_and_j_underhangs_identical(m):
-    """g and j share one tail recipe, so their underhangs match in width and length."""
+def test_j_tail_is_half_of_g_tail(m):
+    """One tail curve: g sweeps the full half circle, j stops at its lowest point."""
     gw, gminy, gh = _below_baseline_box("g", m)
     jw, jminy, jh = _below_baseline_box("j", m)
-    assert abs(gw - jw) < TOL, f"tail widths differ: g={gw:.1f} j={jw:.1f}"
+    assert abs(gw / 2 - jw) < TOL, f"j's tail is not half of g's: g={gw:.1f} j={jw:.1f}"
     assert abs(gminy - jminy) < TOL, f"tail depths differ: g={gminy:.1f} j={jminy:.1f}"
     assert abs(gh - jh) < TOL, f"tail heights differ: g={gh:.1f} j={jh:.1f}"

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from perfect_font import geometry as g
-from perfect_font.glyphs.base import DIAGONAL, FLAT, MONO_WIDTH, ROUND, GlyphDef
+from perfect_font.glyphs.base import MONO_WIDTH, GlyphDef
 from perfect_font.glyphs.joins import arm, corner_diag, slant_width, zed
 from perfect_font.glyphs.parts import (
     OPEN,
@@ -245,30 +245,30 @@ def _mono_W(pen, m: Metrics) -> None:
 
 
 UPPERCASE: list[GlyphDef] = [
-    GlyphDef("A", 0x41, A, DIAGONAL),
-    GlyphDef("B", 0x42, B, FLAT),
-    GlyphDef("C", 0x43, C, ROUND, box=lambda m: (0, 9 * m.unit), mono_recipe=_mono_C),
-    GlyphDef("D", 0x44, D, FLAT),
-    GlyphDef("E", 0x45, E, FLAT),
-    GlyphDef("F", 0x46, F, FLAT),
-    GlyphDef("G", 0x47, G, ROUND, mono_recipe=_mono_G),
-    GlyphDef("H", 0x48, H, FLAT),
-    GlyphDef("I", 0x49, I, FLAT),
-    GlyphDef("J", 0x4A, J, FLAT),
-    GlyphDef("K", 0x4B, K, FLAT),
-    GlyphDef("L", 0x4C, L, FLAT),
-    GlyphDef("M", 0x4D, M, FLAT, mono_recipe=lambda p, m: M(p, m, MONO_WIDTH)),
-    GlyphDef("N", 0x4E, N, FLAT),
-    GlyphDef("O", 0x4F, O, ROUND, mono_recipe=_mono_O),
-    GlyphDef("P", 0x50, P, FLAT),
-    GlyphDef("Q", 0x51, Q, ROUND, mono_recipe=_mono_Q),
-    GlyphDef("R", 0x52, R, FLAT),
-    GlyphDef("S", 0x53, S, ROUND),
-    GlyphDef("T", 0x54, T, DIAGONAL),
-    GlyphDef("U", 0x55, U, FLAT),
-    GlyphDef("V", 0x56, V, DIAGONAL),
-    GlyphDef("W", 0x57, W, DIAGONAL, mono_recipe=_mono_W),
-    GlyphDef("X", 0x58, X, DIAGONAL),
-    GlyphDef("Y", 0x59, Y, DIAGONAL),
-    GlyphDef("Z", 0x5A, Z, FLAT),
+    GlyphDef("A", 0x41, A),
+    GlyphDef("B", 0x42, B),
+    GlyphDef("C", 0x43, C, mono_recipe=_mono_C),
+    GlyphDef("D", 0x44, D),
+    GlyphDef("E", 0x45, E),
+    GlyphDef("F", 0x46, F),
+    GlyphDef("G", 0x47, G, mono_recipe=_mono_G),
+    GlyphDef("H", 0x48, H),
+    GlyphDef("I", 0x49, I),
+    GlyphDef("J", 0x4A, J),
+    GlyphDef("K", 0x4B, K),
+    GlyphDef("L", 0x4C, L),
+    GlyphDef("M", 0x4D, M, mono_recipe=lambda p, m: M(p, m, MONO_WIDTH)),
+    GlyphDef("N", 0x4E, N),
+    GlyphDef("O", 0x4F, O, mono_recipe=_mono_O),
+    GlyphDef("P", 0x50, P),
+    GlyphDef("Q", 0x51, Q, mono_recipe=_mono_Q),
+    GlyphDef("R", 0x52, R),
+    GlyphDef("S", 0x53, S),
+    GlyphDef("T", 0x54, T),
+    GlyphDef("U", 0x55, U),
+    GlyphDef("V", 0x56, V),
+    GlyphDef("W", 0x57, W, mono_recipe=_mono_W),
+    GlyphDef("X", 0x58, X),
+    GlyphDef("Y", 0x59, Y),
+    GlyphDef("Z", 0x5A, Z),
 ]

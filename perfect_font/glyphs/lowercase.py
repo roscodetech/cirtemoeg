@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from perfect_font.glyphs.base import DIAGONAL, FLAT, MONO_WIDTH, NARROW, ROUND, GlyphDef
+from perfect_font.glyphs.base import MONO_WIDTH, GlyphDef
 from perfect_font.glyphs.joins import arm, corner_diag, zed
 from perfect_font.glyphs.parts import (
     OPEN,
@@ -101,7 +101,9 @@ def i(pen, m: Metrics) -> None:
 
 def j(pen, m: Metrics) -> None:
     stem_x = m.x_height - m.half_stroke
-    stem_with_tail(pen, m, stem_x, m.x_height / 2 - m.half_stroke, m.x_height)  # = g's tail
+    # Half of g's tail: it reaches 1.5 units left, exactly one letter gap, so it stops at
+    # the edge of the letter before it instead of running underneath.
+    stem_with_tail(pen, m, stem_x, m.x_height / 2 - m.half_stroke, m.x_height, sweep=90)
     _tittle(pen, m, stem_x)
 
 
@@ -204,31 +206,31 @@ def _l(pen, m: Metrics) -> None:
 
 
 LOWERCASE: list[GlyphDef] = [
-    GlyphDef("a", 0x61, a, ROUND),
-    GlyphDef("b", 0x62, b, ROUND),
-    GlyphDef("c", 0x63, c, ROUND, box=lambda m: (0, m.x_height)),
-    GlyphDef("d", 0x64, d, ROUND),
-    GlyphDef("e", 0x65, e, ROUND),
-    GlyphDef("f", 0x66, f, NARROW, box=lambda m: (0, 4 * m.unit)),
-    GlyphDef("g", 0x67, g, ROUND),
-    GlyphDef("h", 0x68, h, FLAT),
-    GlyphDef("i", 0x69, i, FLAT),
-    GlyphDef("j", 0x6A, j, FLAT, box=lambda m: (m.x_height - m.stroke - m.unit, m.x_height)),
-    GlyphDef("k", 0x6B, k, FLAT),
-    GlyphDef("l", 0x6C, _l, FLAT),
-    GlyphDef("m", 0x6D, m, FLAT, mono_recipe=lambda p, m: _m(p, m, MONO_WIDTH * m.unit)),
-    GlyphDef("n", 0x6E, n, FLAT),
-    GlyphDef("o", 0x6F, o, ROUND),
-    GlyphDef("p", 0x70, p, ROUND),
-    GlyphDef("q", 0x71, q, ROUND),
-    GlyphDef("r", 0x72, r, NARROW),
-    GlyphDef("s", 0x73, s, ROUND),
-    GlyphDef("t", 0x74, t, NARROW),
-    GlyphDef("u", 0x75, u, FLAT),
-    GlyphDef("v", 0x76, v, DIAGONAL),
-    GlyphDef("w", 0x77, w, DIAGONAL,
+    GlyphDef("a", 0x61, a),
+    GlyphDef("b", 0x62, b),
+    GlyphDef("c", 0x63, c),
+    GlyphDef("d", 0x64, d),
+    GlyphDef("e", 0x65, e),
+    GlyphDef("f", 0x66, f, box=lambda m: (0, 4 * m.unit)),
+    GlyphDef("g", 0x67, g),
+    GlyphDef("h", 0x68, h),
+    GlyphDef("i", 0x69, i),
+    GlyphDef("j", 0x6A, j, box=lambda m: (m.x_height - m.stroke, m.x_height)),
+    GlyphDef("k", 0x6B, k),
+    GlyphDef("l", 0x6C, _l),
+    GlyphDef("m", 0x6D, m, mono_recipe=lambda p, m: _m(p, m, MONO_WIDTH * m.unit)),
+    GlyphDef("n", 0x6E, n),
+    GlyphDef("o", 0x6F, o),
+    GlyphDef("p", 0x70, p),
+    GlyphDef("q", 0x71, q),
+    GlyphDef("r", 0x72, r),
+    GlyphDef("s", 0x73, s),
+    GlyphDef("t", 0x74, t),
+    GlyphDef("u", 0x75, u),
+    GlyphDef("v", 0x76, v),
+    GlyphDef("w", 0x77, w,
              mono_recipe=lambda p, m: double_vee(p, m, MONO_WIDTH * m.unit, m.x_height)),
-    GlyphDef("x", 0x78, x, DIAGONAL),
-    GlyphDef("y", 0x79, y, DIAGONAL),
-    GlyphDef("z", 0x7A, z, FLAT),
+    GlyphDef("x", 0x78, x),
+    GlyphDef("y", 0x79, y),
+    GlyphDef("z", 0x7A, z),
 ]

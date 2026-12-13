@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
 from perfect_font.metrics import Metrics
@@ -16,6 +17,23 @@ ROWS = [
     "0123456789",
     ".,?!:;'\"-()/ Hoxbqg",
 ]
+
+
+def pen_positions(font_path: Path, text: str, size: float) -> list[float]:
+    """Where each character starts, kerning included.
+
+    Pillow's basic layout divides kerning by 64 twice, which all but removes it, so the
+    proof reads advances and kerning from the font and places every letter itself.
+    """
+    with TTFont(font_path) as tt:
+        names = [tt.getBestCmap().get(ord(ch), ".notdef") for ch in text]
+        kerning = tt["kern"].kernTables[0].kernTable if "kern" in tt else {}
+        scale = size / tt["head"].unitsPerEm
+        positions, x = [], 0.0
+        for name, following in zip(names, [*names[1:], None]):
+            positions.append(x * scale)
+            x += tt["hmtx"][name][0] + kerning.get((name, following), 0)
+    return positions
 
 
 def render_proof(
@@ -52,7 +70,8 @@ def render_proof(
                 (baseline + desc, "#bbbbbb"),
             ]:
                 d.line([(margin, y), (width - margin, y)], fill=color, width=1)
-        d.text((margin, baseline), row, font=font, fill="black", anchor="ls")
+        for ch, x in zip(row, pen_positions(font_path, row, size)):
+            d.text((margin + x, baseline), ch, font=font, fill="black", anchor="ls")
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png)

@@ -12,6 +12,8 @@ from copy import deepcopy
 from pathlib import Path
 
 import ufoLib2
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables._k_e_r_n import KernTable_format_0
 from ufo2ft import compileOTF, compileTTF
 
 
@@ -34,6 +36,7 @@ def _on_finer_grid(font: ufoLib2.Font, scale: int) -> ufoLib2.Font:
         value = getattr(out.info, field)
         if value is not None:
             setattr(out.info, field, value * scale)
+    out.kerning = {pair: value * scale for pair, value in out.kerning.items()}
     for glyph in out:
         glyph.width *= scale
         for contour in glyph:
@@ -41,6 +44,18 @@ def _on_finer_grid(font: ufoLib2.Font, scale: int) -> ufoLib2.Font:
                 point.x *= scale
                 point.y *= scale
     return out
+
+
+def _add_legacy_kerning(tt: TTFont, font: ufoLib2.Font) -> None:
+    """Repeat the GPOS kerning in a ``kern`` table, for software that only reads that."""
+    if not font.kerning:
+        return
+    table = KernTable_format_0()
+    table.coverage = 1  # horizontal
+    table.kernTable = {pair: round(value) for pair, value in font.kerning.items()}
+    tt["kern"] = newTable("kern")
+    tt["kern"].version = 0
+    tt["kern"].kernTables = [table]
 
 
 def compile_font(
@@ -56,10 +71,9 @@ def compile_font(
         if fmt == "otf":
             tt = compileOTF(font, removeOverlaps=True, overlapsBackend="pathops")
         elif fmt == "ttf":
-            tt = compileTTF(
-                _on_finer_grid(font, TTF_GRID_SCALE),
-                removeOverlaps=True, overlapsBackend="pathops",
-            )
+            fine = _on_finer_grid(font, TTF_GRID_SCALE)
+            tt = compileTTF(fine, removeOverlaps=True, overlapsBackend="pathops")
+            _add_legacy_kerning(tt, fine)
         else:  # pragma: no cover - defensive
             raise ValueError(f"unsupported format {fmt!r}")
         target = out_dir / f"{stem}.{fmt}"

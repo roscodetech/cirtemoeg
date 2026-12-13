@@ -4,3 +4,7 @@
 **Correction:** Roscoe called 382, 497 and 486 "weird" and the widths "shocking".
 **Rule:** Express every width and height as whole grid units (cap/8) and reuse the `o` circle
 for lowercase curves. Never tune a letter with its own one-off ratio.
+
+## Measure gaps between rendered letters, and check the proof shows kerning
+**Correction (2026-12-14):** Roscoe saw uneven gaps (A B 1.2 units, C D 2.5) and j's tail under i. Spacing used four sidebearing classes, and the proof had never drawn kerning.
+**Rule:** Spacing is one number (nearest ink to nearest ink) computed from outlines, never per-class or hand-picked. After a spacing change, measure the pairs in the built font.

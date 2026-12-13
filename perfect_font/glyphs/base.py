@@ -22,21 +22,14 @@ Recipe = Callable[[object, Metrics], None]
 # The horizontal span spacing is measured from, when it differs from the ink.
 Box = Callable[[Metrics], tuple[float, float]]
 
-# Spacing classes drive proportional sidebearing selection.
-FLAT = "flat"
-ROUND = "round"
-NARROW = "narrow"
-DIAGONAL = "diagonal"
-
 
 @dataclass(frozen=True)
 class GlyphDef:
     name: str
     unicode: int | None
     recipe: Recipe
-    spacing: str = FLAT
     is_blank: bool = False  # space: no contours, fixed advance
-    # Set when ink is the wrong thing to space by: c fills o's box despite its opening,
-    # f's hook and j's tail hang past theirs, digits share one column width.
+    # Set when ink is the wrong thing to space by: f's hook and j's tail hang past theirs,
+    # digits share one column width.
     box: Box | None = None
     mono_recipe: Recipe | None = None  # narrower drawing for glyphs wider than a mono cell

@@ -26,8 +26,8 @@ def test_proportional_round_glyph_sidebearings(m):
     b = o.getBounds(font)
     left = b.xMin
     right = o.width - b.xMax
-    assert abs(left - m.side_round) < 1.0
-    assert abs(right - m.side_round) < 1.0
+    assert abs(left - m.side) < 1.0
+    assert abs(right - m.side) < 1.0
 
 
 def test_proportional_round_glyph_is_centred(m):

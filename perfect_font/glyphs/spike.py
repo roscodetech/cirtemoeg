@@ -5,7 +5,7 @@ round (o/O/8), flat (H/l/i), the diagonal join (A/V/W/x), and a bowl+stem (b).
 from __future__ import annotations
 
 from perfect_font import geometry as g
-from perfect_font.glyphs.base import FLAT, NARROW, ROUND, GlyphDef
+from perfect_font.glyphs.base import GlyphDef
 from perfect_font.glyphs.strokes import draw_chevron
 from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_disc, draw_ring, draw_stroke
@@ -101,16 +101,16 @@ def draw_period(pen, m: Metrics) -> None:
 
 SPIKE: list[GlyphDef] = [
     GlyphDef("space", 0x20, lambda *_: None, is_blank=True),
-    GlyphDef("H", 0x48, draw_H, FLAT),
-    GlyphDef("l", 0x6C, draw_l, NARROW),
-    GlyphDef("i", 0x69, draw_i, NARROW),
-    GlyphDef("o", 0x6F, draw_o, ROUND),
-    GlyphDef("O", 0x4F, draw_O, ROUND),
-    GlyphDef("b", 0x62, draw_b, ROUND),
-    GlyphDef("A", 0x41, draw_A, FLAT),
-    GlyphDef("V", 0x56, draw_V, FLAT),
-    GlyphDef("W", 0x57, draw_W, FLAT),
-    GlyphDef("x", 0x78, draw_x, FLAT),
-    GlyphDef("eight", 0x38, draw_eight, ROUND),
-    GlyphDef("period", 0x2E, draw_period, NARROW),
+    GlyphDef("H", 0x48, draw_H),
+    GlyphDef("l", 0x6C, draw_l),
+    GlyphDef("i", 0x69, draw_i),
+    GlyphDef("o", 0x6F, draw_o),
+    GlyphDef("O", 0x4F, draw_O),
+    GlyphDef("b", 0x62, draw_b),
+    GlyphDef("A", 0x41, draw_A),
+    GlyphDef("V", 0x56, draw_V),
+    GlyphDef("W", 0x57, draw_W),
+    GlyphDef("x", 0x78, draw_x),
+    GlyphDef("eight", 0x38, draw_eight),
+    GlyphDef("period", 0x2E, draw_period),
 ]

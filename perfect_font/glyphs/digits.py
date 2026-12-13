@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from perfect_font.glyphs.base import ROUND, GlyphDef
+from perfect_font.glyphs.base import GlyphDef
 from perfect_font.glyphs.joins import corner_diag, slant_width, tangent_angle, zed
 from perfect_font.glyphs.parts import HOOK, arc, arc_pt, hbar, ring, vstem
 from perfect_font.metrics import Metrics
@@ -109,14 +109,14 @@ def nine(pen, m: Metrics) -> None:
 
 
 DIGITS: list[GlyphDef] = [
-    GlyphDef("zero", 0x30, zero, ROUND, box=_box),
-    GlyphDef("one", 0x31, one, ROUND, box=_box),
-    GlyphDef("two", 0x32, two, ROUND, box=_box),
-    GlyphDef("three", 0x33, three, ROUND, box=_box),
-    GlyphDef("four", 0x34, four, ROUND, box=_box),
-    GlyphDef("five", 0x35, five, ROUND, box=_box),
-    GlyphDef("six", 0x36, six, ROUND, box=_box),
-    GlyphDef("seven", 0x37, seven, ROUND, box=_box),
-    GlyphDef("eight", 0x38, eight, ROUND, box=_box),
-    GlyphDef("nine", 0x39, nine, ROUND, box=_box),
+    GlyphDef("zero", 0x30, zero, box=_box),
+    GlyphDef("one", 0x31, one, box=_box),
+    GlyphDef("two", 0x32, two, box=_box),
+    GlyphDef("three", 0x33, three, box=_box),
+    GlyphDef("four", 0x34, four, box=_box),
+    GlyphDef("five", 0x35, five, box=_box),
+    GlyphDef("six", 0x36, six, box=_box),
+    GlyphDef("seven", 0x37, seven, box=_box),
+    GlyphDef("eight", 0x38, eight, box=_box),
+    GlyphDef("nine", 0x39, nine, box=_box),
 ]
