@@ -6,7 +6,7 @@ import math
 
 from perfect_font.glyphs.base import FLAT, NARROW, ROUND, GlyphDef
 from perfect_font.glyphs.joins import crossed_belt_angle
-from perfect_font.glyphs.parts import arc, arc_pt, carc, diag, hbar, ring, vstem
+from perfect_font.glyphs.parts import arc, arc_pt, carc, diag, ess, hbar, ring, vstem
 from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_disc, draw_ring, draw_stroke
 
@@ -49,7 +49,7 @@ def exclam(pen, m: Metrics) -> None:
 
 def question(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
-    r = cap * 0.28                       # same bowl as P and R
+    r = (cap + m.stroke) / 4             # same bowl as B, P and R
     arc(pen, m, r, cap - r, r, 180, -90)
     # the hook ends square on the stem, which drops straight toward the dot
     vstem(pen, m, r, m.stroke * 1.7, cap - 2 * r + m.stroke)
@@ -57,7 +57,7 @@ def question(pen, m: Metrics) -> None:
 
 
 def hyphen(pen, m: Metrics) -> None:
-    hbar(pen, m, 0, m.x_height * 0.55, m.x_height / 2)
+    hbar(pen, m, 0, 2 * m.unit, m.x_height / 2)
 
 
 def parenleft(pen, m: Metrics) -> None:
@@ -91,17 +91,17 @@ def quotedbl(pen, m: Metrics) -> None:
 
 def plus(pen, m: Metrics) -> None:
     cap = m.cap_height
-    midy = cap * 0.46
-    half = cap * 0.26
+    midy = cap / 2
+    half = 2 * m.unit
     hbar(pen, m, 0, 2 * half, midy)                      # horizontal
     vstem(pen, m, half, midy - half, midy + half)        # vertical
 
 
 def equal(pen, m: Metrics) -> None:
     cap = m.cap_height
-    w = cap * 0.52
-    hbar(pen, m, 0, w, cap * 0.56)
-    hbar(pen, m, 0, w, cap * 0.36)
+    w = 4 * m.unit
+    hbar(pen, m, 0, w, cap / 2 + m.unit)
+    hbar(pen, m, 0, w, cap / 2 - m.unit)
 
 
 def asterisk(pen, m: Metrics) -> None:
@@ -116,8 +116,8 @@ def asterisk(pen, m: Metrics) -> None:
 
 def numbersign(pen, m: Metrics) -> None:
     cap = m.cap_height
-    w = cap * 0.68
-    half = cap * 0.14                    # equal gaps: the middle counter is a square
+    w = 6 * m.unit
+    half = 1.25 * m.unit                   # equal gaps: the middle counter is a square
     for side in (-1, 1):
         vstem(pen, m, w / 2 + side * half, 0, cap)
         hbar(pen, m, 0, w, cap / 2 + side * half)
@@ -126,22 +126,16 @@ def numbersign(pen, m: Metrics) -> None:
 def percent(pen, m: Metrics) -> None:
     cap = m.cap_height
     r = cap * 0.20
-    w = cap * 0.96
+    w = 8 * m.unit
     draw_ring(pen, r, cap - r, r, m.stroke)              # upper-left ring
     draw_ring(pen, w - r, r, r, m.stroke)                # lower-right ring
     diag(pen, m, (w * 0.75, cap), (w * 0.25, 0.0))       # slash between them
 
 
 def dollar(pen, m: Metrics) -> None:
-    cap, hs = m.cap_height, m.half_stroke
-    r = (cap - m.stroke) / 4  # centreline radius so OUTER edges sit on [0, cap] (no overshoot)
-    cx = r + hs
-    top_cy = cap - hs - r
-    bot_cy = hs + r
-    # the S body
-    carc(pen, m, cx, top_cy, r, 28, 270, cap1=True)
-    carc(pen, m, cx, bot_cy, r, 28 + 180, 270 + 180, cap1=True)
-    vstem(pen, m, cx, -cap * 0.12, cap * 1.12)           # vertical bar through
+    cap, w = m.cap_height, 5 * m.unit
+    ess(pen, m, w, cap)
+    vstem(pen, m, w / 2, -m.unit, cap + m.unit)
 
 
 def ampersand(pen, m: Metrics) -> None:

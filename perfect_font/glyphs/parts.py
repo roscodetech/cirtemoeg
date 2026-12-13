@@ -115,3 +115,30 @@ def band_radius(m: Metrics, top: float, bottom: float) -> tuple[float, float]:
     t = m.round_top(top)
     b = m.round_bottom(bottom)
     return (t - b) / 2, (t + b) / 2
+
+
+def ess(pen, m: Metrics, width: float, height: float) -> None:
+    """S of two equal bowls; straight runs between the quarter-circles take up any width
+    beyond the natural one. Exactly symmetric under a 180-degree turn."""
+    s, hs = m.stroke, m.half_stroke
+    r = (height + s) / 4
+    left, right = r, width - r
+    top, bottom = height - r, r
+    arc(pen, m, right, top, r, 30, 90)
+    arc(pen, m, left, top, r, 90, 270)
+    arc(pen, m, right, bottom, r, -90, 90)
+    arc(pen, m, left, bottom, r, 210, 270)
+    if right > left:
+        for y in (height - hs, height / 2, hs):
+            hbar(pen, m, left, right, y)
+
+
+def waist_bowl(pen, m: Metrics, width: float, *, top: bool) -> float:
+    """Upper or lower bowl of B/P/R on a stem at x=0. Returns where its curve begins."""
+    cap, hs = m.cap_height, m.half_stroke
+    r = (cap + m.stroke) / 4  # two of these share exactly one stroke at the waist
+    x = width - r
+    half_right(pen, m, x, cap - r if top else r, r)
+    hbar(pen, m, 0, x, cap / 2)
+    hbar(pen, m, 0, x, cap - hs if top else hs)
+    return x

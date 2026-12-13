@@ -9,7 +9,7 @@ its advance box. Two modes share one return shape so the builder is mode-agnosti
 
 from __future__ import annotations
 
-from perfect_font.glyphs.base import FLAT, NARROW, ROUND
+from perfect_font.glyphs.base import DIAGONAL, FLAT, NARROW, ROUND
 from perfect_font.metrics import Metrics
 
 Bounds = tuple[float, float, float, float]
@@ -20,6 +20,7 @@ def _sidebearing(metrics: Metrics, spacing_class: str) -> int:
         FLAT: metrics.side_flat,
         ROUND: metrics.side_round,
         NARROW: metrics.side_narrow,
+        DIAGONAL: metrics.side_diagonal,
     }[spacing_class]
 
 

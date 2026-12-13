@@ -51,3 +51,13 @@ def draw_chevron(pen, metrics: Metrics, foot_l: Point, foot_r: Point, apex: Poin
     draw_polygon(pen, [foot_l, apex, inner_apex, (foot_l[0] + wl, base_y)])
     draw_polygon(pen, [foot_r, apex, inner_apex, (foot_r[0] - wr, base_y)])
     return inner_apex
+
+
+def double_vee(pen, m: Metrics, width: float, height: float) -> None:
+    """w/W: two identical vees that share their middle peak exactly."""
+    vee = width / 2
+    for _ in range(40):  # width = 2*vee - leg; the leg's width depends weakly on vee
+        vee = (width + 2 * _h_half((0, height), (vee / 2, 0), m.stroke)) / 2
+    bottom = m.pointed_bottom(0)
+    for x in (0.0, width - vee):
+        draw_chevron(pen, m, (x, height), (x + vee, height), (x + vee / 2, bottom))

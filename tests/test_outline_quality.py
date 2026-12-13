@@ -23,7 +23,7 @@ CAP_BAND = [*"ABCDEFGHIJKLMNOPQRSTUVWXYZ", "zero", "one", "two", "three", "four"
             "percent", "numbersign"]
 
 
-@pytest.fixture(params=[Metrics(), Metrics(stroke=64), Metrics(stroke=104)],
+@pytest.fixture(params=[Metrics(), Metrics(stroke=74), Metrics(stroke=118)],
                 ids=["regular", "light", "bold"])
 def m(request) -> Metrics:
     return request.param

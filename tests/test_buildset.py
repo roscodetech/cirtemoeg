@@ -7,7 +7,7 @@ from fontTools.ttLib import TTFont
 
 from perfect_font.compile import TTF_GRID_SCALE, compile_font
 from perfect_font.glyphs import ALL_GLYPHS
-from perfect_font.glyphs.base import FLAT, NARROW, ROUND
+from perfect_font.glyphs.base import DIAGONAL, FLAT, NARROW, ROUND
 from perfect_font.metrics import Metrics
 from perfect_font.ufo_builder import build_ufo
 
@@ -23,7 +23,7 @@ def test_full_font_compiles_and_is_valid(tmp_path, mono):
     for p in paths:
         tt = TTFont(p)
         grid = TTF_GRID_SCALE if p.suffix == ".ttf" else 1
-        assert tt["head"].unitsPerEm == 1000 * grid
+        assert tt["head"].unitsPerEm == m.upm * grid
         assert tt["hhea"].ascent == m.cap_height * grid
         assert tt["hhea"].descent == m.descender * grid
         cmap = tt.getBestCmap()
@@ -52,7 +52,8 @@ def test_side_gaps_are_measured_from_ink(tmp_path):
     (otf_path,) = compile_font(build_ufo(ALL_GLYPHS, m, mono=False), tmp_path,
                                stem="probe", formats=("otf",))
     metrics = TTFont(otf_path)["hmtx"].metrics
-    side = {FLAT: m.side_flat, ROUND: m.side_round, NARROW: m.side_narrow}
+    side = {FLAT: m.side_flat, ROUND: m.side_round, NARROW: m.side_narrow,
+            DIAGONAL: m.side_diagonal}
     for gdef in ALL_GLYPHS:
-        if not gdef.is_blank:
+        if not gdef.is_blank and gdef.box is None:
             assert metrics[gdef.name][1] == pytest.approx(side[gdef.spacing], abs=1), gdef.name

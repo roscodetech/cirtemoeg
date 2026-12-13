@@ -248,3 +248,11 @@ Fixed the three reported defects, then ran a quantitative symmetry audit over al
 - [ ] Mono: O G Q @ % M W are wider than the 600 cell and collide. Needs a decision:
   narrower Mono-only forms, or a wider cell.
 - [ ] Kerning, missing characters, optical tuning, pixel variant.
+
+## One grid for every width (2026-12-14)
+Roscoe: "everything needs to make sense", small letters share the `o`.
+- [x] Unit = cap/8 = stroke = 100 (cap 800, x 400, descender -400, upm 1200). All per-letter
+  ratios replaced by whole units; every lowercase bowl, arch and hook is the `o` circle.
+- [x] Spacing boxes: c/C space like o/O, f's hook and j's tail hang, digits share one advance.
+- [x] Tighter sides for A T V W X Y v w x y, plus basic kerning (perfect_font/kerning.py).
+- [x] tests/test_grid.py locks the widths and the b/d/p/q and n/u symmetry.

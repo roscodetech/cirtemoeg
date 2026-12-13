@@ -28,22 +28,23 @@ MAX_STROKE_RATIO = 0.30
 @dataclass(frozen=True)
 class Metrics:
     # --- primary free parameters ---
-    upm: int = 1000          # units per em (CFF/OTF standard grid)
-    cap_height: int = 700    # height of A..Z and of ascenders
-    stroke: int = 88         # monoline weight, uniform everywhere
-    descender: int = -300    # below baseline (negative): g j p q y, comma
+    upm: int = 1200          # units per em: 8 units up + 4 down
+    cap_height: int = 800    # height of A..Z and of ascenders
+    stroke: int = 100        # monoline weight, uniform everywhere
+    descender: int = -400    # below baseline (negative): g j p q y, comma
 
     # --- optical-correction seam (strict by default) ---
-    overshoot: int = 12          # applied to round/pointed extrema WHEN enabled
+    overshoot: int = 14          # applied to round/pointed extrema WHEN enabled
     overshoot_enabled: bool = False
 
     # --- proportional spacing sidebearings ---
-    side_flat: int = 80      # straight-sided glyphs (H, n, l)
-    side_round: int = 64     # round-sided glyphs (o, c, O) tuck in slightly
-    side_narrow: int = 48    # i, j, punctuation
+    side_flat: int = 75      # straight-sided glyphs (H, n, l): 3/4 unit
+    side_round: int = 50     # round-sided glyphs (o, c, O): 1/2 unit
+    side_narrow: int = 50    # f, r, t, punctuation: 1/2 unit
+    side_diagonal: int = 25  # slanted sides (A, V, y) and T: 1/4 unit
 
     # --- monospace cell ---
-    mono_advance: int = 600
+    mono_advance: int = 700
 
     def __post_init__(self) -> None:
         if self.upm <= 0:
@@ -64,6 +65,12 @@ class Metrics:
             )
 
     # ---- derived invariants (cannot drift) ----
+    @property
+    def unit(self) -> float:
+        """The grid module: 1/8 of cap height. Every width is a whole number of units and
+        the default stroke is exactly one."""
+        return self.cap_height / 8
+
     @property
     def x_height(self) -> int:
         """Exactly half the cap height: 'a is half as tall as A'."""

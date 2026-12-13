@@ -41,7 +41,7 @@ python -m perfect_font.cli --all --proof
 # single variants / overrides
 python -m perfect_font.cli --mono
 python -m perfect_font.cli --optical --overshoot 12      # flip the optical seam on
-python -m perfect_font.cli --cap 700 --stroke 96 --proof
+python -m perfect_font.cli --cap 800 --stroke 90 --proof
 ```
 
 Outputs: `dist/Cirtemoeg-Sans.otf`, `.ttf`, `Cirtemoeg-Mono.otf`, `.ttf`, and
@@ -88,9 +88,28 @@ all equal, and the full set compiles to valid `.otf`/`.ttf` with complete cmap c
 ## Design choices
 
 - **Single-story `a` and `g`** (Futura-style) — the honest geometric forms.
-- **x-height = cap/2 (350/700).** Deliberately literal to "a is half as tall as A";
+- **x-height = cap/2 (400/800).** Deliberately literal to "a is half as tall as A";
   this is lower than typical text faces, so it reads distinctive/long-legged. It is a
   one-parameter change (`cap_height // 2`) if you ever want it taller.
+
+## The grid
+
+One unit = 1/8 of cap height = the stroke = 100. Every letter width is a whole number:
+
+| Units wide | Letters |
+|---|---|
+| 1 | `i l` |
+| 3 | `r s` |
+| 4 | `a b d e f g h j k n o p q t u v x y z J` (`c` is the same circle, opened) |
+| 5 | `B E F L P R S` and every digit's box |
+| 6 | `A D H K N T U V X Y Z` |
+| 7 | `m w` |
+| 8 | `C G M O Q` |
+| 10 | `W` |
+
+Heights: x-height 4, `t` and the i/j dots 6, capitals and ascenders 8, descenders -4.
+`b d p q` are one shape turned; `n` and `u` are one shape turned; `f` and `t` share a hook.
+`tests/test_grid.py` enforces all of this.
 
 ## Outline quality rules
 
@@ -99,14 +118,14 @@ all equal, and the full set compiles to valid `.otf`/`.ttf` with complete cmap c
   this on the merged shapes at three stroke weights.
 - Stroke ends are cut square. Only dots, commas and quotes are round.
 - Arcs carry a point at every horizontal/vertical extreme; spacing is measured from ink.
-- The `.ttf` is written at 4000 units/em (the `.otf` at 1000) so its curves stay smooth.
+- The `.ttf` is written at 4800 units/em (the `.otf` at 1200) so its curves stay smooth.
 - Stroke weight can be at most 30% of cap height.
 
 ## Known limits
 
-- **Mono:** `O G Q @ % M W` are wider than the 600-unit cell, so they touch or overlap
+- **Mono:** `C G M O Q W @ %` are wider than the 700-unit cell, so they touch or overlap
   their neighbours.
-- No kerning, accents, curly quotes, long dashes, brackets or currency signs except `$`.
+- Kerning covers only the common pairs (`AV`, `To`, `LT`...). No accents, curly quotes, long dashes, brackets or currency signs except `$`.
 
 ## Later (not built yet)
 - Pixel/bitmap variant rendered from the same skeletons.

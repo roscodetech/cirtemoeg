@@ -5,38 +5,37 @@ from __future__ import annotations
 import math
 
 from perfect_font.glyphs.base import ROUND, GlyphDef
-from perfect_font.glyphs.joins import slant_width, tangent_angle, zed
-from perfect_font.glyphs.parts import arc, arc_pt, carc, hbar, ring, vstem
+from perfect_font.glyphs.joins import corner_diag, slant_width, tangent_angle, zed
+from perfect_font.glyphs.parts import arc, arc_pt, hbar, ring, vstem
 from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_polygon, draw_stadium_ring
 
+# Every figure is drawn in, and spaced by, one box this many units wide.
+WIDTH = 5
+
+
+def _box(m: Metrics) -> tuple[float, float]:
+    return 0, WIDTH * m.unit
+
 
 def zero(pen, m: Metrics) -> None:
-    cap = m.cap_height
-    r = cap * 0.30
-    straight = (cap - 2 * r) / 2
-    draw_stadium_ring(pen, r, cap / 2, r, straight, m.stroke)
+    cap, r = m.cap_height, WIDTH * m.unit / 2
+    draw_stadium_ring(pen, r, cap / 2, r, cap / 2 - r, m.stroke)
 
 
 def one(pen, m: Metrics) -> None:
-    cap, hs, s = m.cap_height, m.half_stroke, m.stroke
-    xc = cap * 0.34
-    vstem(pen, m, xc, 0, cap)                                   # main stem, flat top at cap
-    # flag: a parallelogram attached along the stem's LEFT EDGE (so the stem's flat top
-    # stays clean -- no top-left corner poking above the flag) and slanting down to the tip.
-    tipx = xc - hs - cap * 0.20
-    draw_polygon(pen, [
-        (xc - hs, cap),          # stem top-left corner (flag springs from here)
-        (tipx, cap - s * 0.7),   # flag tip (upper)
-        (tipx, cap - s * 1.7),   # flag tip (lower)
-        (xc - hs, cap - s),      # back on the stem's left face
-    ])
-    hbar(pen, m, xc - cap * 0.20, xc + cap * 0.20, hs)          # base serif foot
+    cap, hs, s, u = m.cap_height, m.half_stroke, m.stroke, m.unit
+    xc = WIDTH * u / 2
+    vstem(pen, m, xc, 0, cap)
+    hbar(pen, m, u, 4 * u, hs)
+    # flag: springs from the stem's top-left corner and slants down to the base's left edge
+    left = xc - hs
+    draw_polygon(pen, [(left, cap), (u, cap - 0.6 * u), (u, cap - 0.6 * u - s), (left, cap - s)])
 
 
 def two(pen, m: Metrics) -> None:
     cap, s = m.cap_height, m.stroke
-    w = cap * 0.60                       # same width as 0
+    w = WIDTH * m.unit                       # same width as 0
     r_out = w / 2
     r_in = r_out - s
     cx, cy = r_out, cap - r_out
@@ -51,95 +50,73 @@ def two(pen, m: Metrics) -> None:
 
 
 def three(pen, m: Metrics) -> None:
-    cap, hs = m.cap_height, m.half_stroke
-    r = (cap - m.stroke) / 4  # centreline radius so OUTER edges sit on [0, cap] (no overshoot)
-    cx = r + hs
-    carc(pen, m, cx, cap - hs - r, r, 150, -90)  # upper bowl -> waist
-    carc(pen, m, cx, hs + r, r, 90, -150)        # waist -> lower bowl
-    hbar(pen, m, cx - hs, cx, cap / 2)           # square-cut waist
+    cap = m.cap_height
+    r = (cap + m.stroke) / 4                     # same bowls as B
+    cx = WIDTH * m.unit - r
+    arc(pen, m, cx, cap - r, r, 150, -90)
+    arc(pen, m, cx, r, r, 90, -150)
+    hbar(pen, m, cx - m.half_stroke, cx, cap / 2)  # square-cut waist
 
 
 def four(pen, m: Metrics) -> None:
-    cap, hs = m.cap_height, m.half_stroke
-    s = m.stroke
-    w = cap * 0.62
-    xv = w - cap * 0.20            # vertical-stem centre
-    bar_y = cap * 0.30            # crossbar centre
-    bar_top = bar_y + hs
-    # Diagonal as ONE polygon with horizontal top/bottom edges. Its top-right corner sits on
-    # the stem's top-RIGHT corner, so the diagonal OVERLAPS the whole stem top -> a solid,
-    # gap-free peak (no white slit running up to the cap line). The foot lands on the crossbar
-    # top, and the crossbar starts flush under the diagonal's outer foot -> a clean, spike-free
-    # lower-left corner. Horizontal width keeps perpendicular thickness == stroke.
-    TRx = xv + hs                 # diagonal top-right == stem top-right
-    foot_rx = cap * 0.18          # diagonal foot (inner/right edge) on the crossbar
-    dx, dy = foot_rx - TRx, bar_top - cap
-    L = math.hypot(dx, dy)
-    hw = s * L / abs(dy)
-    bl_x = foot_rx - hw           # diagonal outer foot == crossbar left edge
-    draw_polygon(pen, [
-        (TRx, cap),               # right edge, top (on the stem's right edge)
-        (foot_rx, bar_top),       # right edge, bottom (on the crossbar top)
-        (bl_x, bar_top),          # left edge, bottom
-        (TRx - hw, cap),          # left edge, top
-    ])
-    vstem(pen, m, xv, 0, cap)                          # full vertical stem (orthogonal)
-    hbar(pen, m, bl_x, w, bar_y)                       # crossbar, flush under the diagonal foot
+    cap, hs, u = m.cap_height, m.half_stroke, m.unit
+    w = WIDTH * u
+    xv, bar_y = w - 1.5 * u, 2.5 * u
+    corner_diag(pen, m, (xv + hs, cap), (0, bar_y + hs))  # stem's top corner to bar's end
+    vstem(pen, m, xv, 0, cap)
+    hbar(pen, m, 0, w, bar_y)
 
 
 def five(pen, m: Metrics) -> None:
     cap, hs, s = m.cap_height, m.half_stroke, m.stroke
-    r = cap * 0.32                       # same bowl as 6 and 9
-    a0 = 135
-    # The bowl's inner edge starts exactly at the stem's bottom-right corner.
-    dx, dy = arc_pt(0, 0, r - s, a0)
-    cx = s - dx
-    vstem(pen, m, hs, r + dy, cap)
-    hbar(pen, m, 0, cap * 0.55, cap - hs)
-    arc(pen, m, cx, r, r, a0, -145)
+    w = WIDTH * m.unit
+    # The bowl's inner edge starts at the stem's bottom-right corner at 135 degrees; this
+    # radius is the one that makes the figure exactly WIDTH units wide.
+    c45 = math.sqrt(0.5)
+    r = (w - s * (1 - c45)) / (1 + c45)
+    vstem(pen, m, hs, r + (r - s) * c45, cap)
+    hbar(pen, m, 0, w - m.unit / 2, cap - hs)
+    arc(pen, m, w - r, r, r, 135, -145)
 
 
 def six(pen, m: Metrics) -> None:
     cap = m.cap_height
-    r = cap * 0.32                       # bowl and top hook are the same circle
+    r = WIDTH * m.unit / 2                       # bowl and top hook are the same circle
     ring(pen, m, r, r, r)
     vstem(pen, m, m.half_stroke, r, cap - r)
     arc(pen, m, r, cap - r, r, 180, 35)
 
 
 def seven(pen, m: Metrics) -> None:
-    cap = m.cap_height
-    zed(pen, m, cap * 0.60, cap, foot_x=cap * 0.10, base=False)
+    zed(pen, m, WIDTH * m.unit, m.cap_height, foot_x=m.unit, base=False)
 
 
 def eight(pen, m: Metrics) -> None:
     cap = m.cap_height
-    r_top, r_bot = cap * 0.235, cap * 0.30
-    cx = r_bot
-    # rings sit on the metric lines (top edge at cap, bottom edge at baseline) and overlap
-    # at the waist (top ring bottom = cap-2*r_top, below bottom ring top = 2*r_bot).
-    ring(pen, m, cx, cap - r_top, r_top)   # upper ring: top edge on the cap line
-    ring(pen, m, cx, r_bot, r_bot)         # lower ring: bottom edge on the baseline
+    r_bot = WIDTH * m.unit / 2
+    r_top = (cap + m.stroke) / 2 - r_bot         # the rings share exactly one stroke
+    ring(pen, m, r_bot, cap - r_top, r_top)
+    ring(pen, m, r_bot, r_bot, r_bot)
 
 
 def nine(pen, m: Metrics) -> None:
     # exact 180-degree rotation of six
     cap = m.cap_height
-    r = cap * 0.32
+    r = WIDTH * m.unit / 2
     ring(pen, m, r, cap - r, r)
     vstem(pen, m, 2 * r - m.half_stroke, r, cap - r)
     arc(pen, m, r, r, r, 0, -145)
 
 
 DIGITS: list[GlyphDef] = [
-    GlyphDef("zero", 0x30, zero, ROUND),
-    GlyphDef("one", 0x31, one, ROUND),
-    GlyphDef("two", 0x32, two, ROUND),
-    GlyphDef("three", 0x33, three, ROUND),
-    GlyphDef("four", 0x34, four, ROUND),
-    GlyphDef("five", 0x35, five, ROUND),
-    GlyphDef("six", 0x36, six, ROUND),
-    GlyphDef("seven", 0x37, seven, ROUND),
-    GlyphDef("eight", 0x38, eight, ROUND),
-    GlyphDef("nine", 0x39, nine, ROUND),
+    GlyphDef("zero", 0x30, zero, ROUND, box=_box),
+    GlyphDef("one", 0x31, one, ROUND, box=_box),
+    GlyphDef("two", 0x32, two, ROUND, box=_box),
+    GlyphDef("three", 0x33, three, ROUND, box=_box),
+    GlyphDef("four", 0x34, four, ROUND, box=_box),
+    GlyphDef("five", 0x35, five, ROUND, box=_box),
+    GlyphDef("six", 0x36, six, ROUND, box=_box),
+    GlyphDef("seven", 0x37, seven, ROUND, box=_box),
+    GlyphDef("eight", 0x38, eight, ROUND, box=_box),
+    GlyphDef("nine", 0x39, nine, ROUND, box=_box),
 ]
