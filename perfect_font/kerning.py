@@ -1,4 +1,4 @@
-"""Kerning pairs, in grid units (1 unit = cap height / 8)."""
+"""Kerning pairs, in grid units (1 unit = cap height / 10)."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ def _pairs(lefts: str, rights: str, units: float) -> dict[tuple[str, str], float
 
 
 KERNING: dict[tuple[str, str], float] = {
-    **_pairs("A", "VWY", -1.5),
-    **_pairs("VWY", "A", -1.5),
+    **_pairs("A", "VWY", -2),
+    **_pairs("VWY", "A", -2),
     **_pairs("A", "T", -1),
     **_pairs("T", "A", -1),
     **_pairs("L", "TVWY", -1),
@@ -19,5 +19,5 @@ KERNING: dict[tuple[str, str], float] = {
     **_pairs("T", _OPEN_LOWER, -1.5),
     **_pairs("VWY", _OPEN_LOWER, -0.5),
     # j's tail hangs under its left neighbour; push it clear of other descenders
-    **_pairs("gjpqy", "j", 2),
+    **_pairs("gjpqy", "j", 2.5),
 }

@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import math
 
-from perfect_font.glyphs.base import FLAT, NARROW, ROUND, GlyphDef
-from perfect_font.glyphs.joins import crossed_belt_angle
+from fontTools.pens.transformPen import TransformPen
+
+from perfect_font.glyphs.base import FLAT, MONO_WIDTH, NARROW, ROUND, GlyphDef
+from perfect_font.glyphs.joins import corner_diag, crossed_belt_angle
 from perfect_font.glyphs.parts import arc, arc_pt, carc, diag, ess, hbar, ring, vstem
 from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_disc, draw_ring, draw_stroke
@@ -57,7 +59,7 @@ def question(pen, m: Metrics) -> None:
 
 
 def hyphen(pen, m: Metrics) -> None:
-    hbar(pen, m, 0, 2 * m.unit, m.x_height / 2)
+    hbar(pen, m, 0, 3 * m.unit, m.x_height / 2)
 
 
 def parenleft(pen, m: Metrics) -> None:
@@ -92,14 +94,14 @@ def quotedbl(pen, m: Metrics) -> None:
 def plus(pen, m: Metrics) -> None:
     cap = m.cap_height
     midy = cap / 2
-    half = 2 * m.unit
+    half = 2.5 * m.unit
     hbar(pen, m, 0, 2 * half, midy)                      # horizontal
     vstem(pen, m, half, midy - half, midy + half)        # vertical
 
 
 def equal(pen, m: Metrics) -> None:
     cap = m.cap_height
-    w = 4 * m.unit
+    w = 5 * m.unit
     hbar(pen, m, 0, w, cap / 2 + m.unit)
     hbar(pen, m, 0, w, cap / 2 - m.unit)
 
@@ -116,8 +118,8 @@ def asterisk(pen, m: Metrics) -> None:
 
 def numbersign(pen, m: Metrics) -> None:
     cap = m.cap_height
-    w = 6 * m.unit
-    half = 1.25 * m.unit                   # equal gaps: the middle counter is a square
+    w = 7 * m.unit
+    half = 1.5 * m.unit                   # equal gaps: the middle counter is a square
     for side in (-1, 1):
         vstem(pen, m, w / 2 + side * half, 0, cap)
         hbar(pen, m, 0, w, cap / 2 + side * half)
@@ -126,14 +128,14 @@ def numbersign(pen, m: Metrics) -> None:
 def percent(pen, m: Metrics) -> None:
     cap = m.cap_height
     r = cap * 0.20
-    w = 8 * m.unit
+    w = 10 * m.unit
     draw_ring(pen, r, cap - r, r, m.stroke)              # upper-left ring
     draw_ring(pen, w - r, r, r, m.stroke)                # lower-right ring
     diag(pen, m, (w * 0.75, cap), (w * 0.25, 0.0))       # slash between them
 
 
 def dollar(pen, m: Metrics) -> None:
-    cap, w = m.cap_height, 5 * m.unit
+    cap, w = m.cap_height, 6 * m.unit
     ess(pen, m, w, cap)
     vstem(pen, m, w / 2, -m.unit, cap + m.unit)
 
@@ -170,6 +172,20 @@ def at(pen, m: Metrics) -> None:
     arc(pen, m, c, c, c, 0, 295)
 
 
+def _mono_percent(pen, m: Metrics) -> None:
+    cap, w = m.cap_height, MONO_WIDTH * m.unit
+    r = w / 4
+    draw_ring(pen, r, cap - r, r, m.stroke)
+    draw_ring(pen, w - r, r, r, m.stroke)
+    corner_diag(pen, m, (w, cap), (0, 0))
+
+
+def _mono_at(pen, m: Metrics) -> None:
+    # The one scaled glyph: three nested strokes cannot fit a cell at full weight.
+    k = MONO_WIDTH * m.unit / m.cap_height
+    at(TransformPen(pen, (k, 0, 0, k, 0, m.cap_height * (1 - k) / 2)), m)
+
+
 PUNCTUATION: list[GlyphDef] = [
     GlyphDef("space", 0x20, lambda *_: None, NARROW, is_blank=True),
     GlyphDef("period", 0x2E, period, NARROW),
@@ -188,8 +204,8 @@ PUNCTUATION: list[GlyphDef] = [
     GlyphDef("equal", 0x3D, equal, FLAT),
     GlyphDef("asterisk", 0x2A, asterisk, NARROW),
     GlyphDef("numbersign", 0x23, numbersign, FLAT),
-    GlyphDef("percent", 0x25, percent, ROUND),
+    GlyphDef("percent", 0x25, percent, ROUND, mono_recipe=_mono_percent),
     GlyphDef("dollar", 0x24, dollar, ROUND),
     GlyphDef("ampersand", 0x26, ampersand, ROUND),
-    GlyphDef("at", 0x40, at, ROUND),
+    GlyphDef("at", 0x40, at, ROUND, mono_recipe=_mono_at),
 ]

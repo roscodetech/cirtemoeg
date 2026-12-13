@@ -28,23 +28,23 @@ MAX_STROKE_RATIO = 0.30
 @dataclass(frozen=True)
 class Metrics:
     # --- primary free parameters ---
-    upm: int = 1200          # units per em: 8 units up + 4 down
-    cap_height: int = 800    # height of A..Z and of ascenders
+    upm: int = 1500          # units per em: 10 units up + 5 down
+    cap_height: int = 1000    # height of A..Z and of ascenders
     stroke: int = 100        # monoline weight, uniform everywhere
-    descender: int = -400    # below baseline (negative): g j p q y, comma
+    descender: int = -500    # below baseline (negative): g j p q y, comma
 
     # --- optical-correction seam (strict by default) ---
-    overshoot: int = 14          # applied to round/pointed extrema WHEN enabled
+    overshoot: int = 18          # applied to round/pointed extrema WHEN enabled
     overshoot_enabled: bool = False
 
     # --- proportional spacing sidebearings ---
-    side_flat: int = 75      # straight-sided glyphs (H, n, l): 3/4 unit
+    side_flat: int = 100     # straight-sided glyphs (H, n, l): 1 unit
     side_round: int = 50     # round-sided glyphs (o, c, O): 1/2 unit
     side_narrow: int = 50    # f, r, t, punctuation: 1/2 unit
     side_diagonal: int = 25  # slanted sides (A, V, y) and T: 1/4 unit
 
     # --- monospace cell ---
-    mono_advance: int = 700
+    mono_advance: int = 800
 
     def __post_init__(self) -> None:
         if self.upm <= 0:
@@ -67,9 +67,9 @@ class Metrics:
     # ---- derived invariants (cannot drift) ----
     @property
     def unit(self) -> float:
-        """The grid module: 1/8 of cap height. Every width is a whole number of units and
+        """The grid module: 1/10 of cap height. Every width is a whole number of units and
         the default stroke is exactly one."""
-        return self.cap_height / 8
+        return self.cap_height / 10
 
     @property
     def x_height(self) -> int:

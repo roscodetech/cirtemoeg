@@ -245,7 +245,7 @@ Fixed the three reported defects, then ran a quantitative symmetry audit over al
 - [x] TTF curves were faceted (1000-unit rounding): .ttf now on a 4x grid.
 - [x] Spacing used control points, not ink (c had 79u on its left instead of 64). Fixed.
 - [x] Stroke capped at 30% of cap height with a clear error.
-- [ ] Mono: O G Q @ % M W are wider than the 600 cell and collide. Needs a decision:
+- [x] (done, see Tenths grid) Mono: O G Q @ % M W are wider than the 600 cell and collide. Needs a decision:
   narrower Mono-only forms, or a wider cell.
 - [ ] Kerning, missing characters, optical tuning, pixel variant.
 
@@ -256,3 +256,11 @@ Roscoe: "everything needs to make sense", small letters share the `o`.
 - [x] Spacing boxes: c/C space like o/O, f's hook and j's tail hang, digits share one advance.
 - [x] Tighter sides for A T V W X Y v w x y, plus basic kerning (perfect_font/kerning.py).
 - [x] tests/test_grid.py locks the widths and the b/d/p/q and n/u symmetry.
+
+## Tenths grid, matching stems, Mono fit (2026-12-14)
+Roscoe: e looks off, r and u lack the stem p and q have, Mono UVWX mashed, use 1/10ths.
+Supersedes the eighths grid above and the June choice of stemless n/u.
+- [x] Unit = cap/10 = stroke = 100 (cap 1000, x 500, descender -500, upm 1500).
+- [x] e = 5 equal bands. n m r u now have full-height stems with the same 1/10 step.
+- [x] Mono: narrower drawings for C G M O Q W m w % @; nothing leaves the 8-unit cell.
+- [ ] Missing characters, fuller kerning, optical tuning, pixel variant.

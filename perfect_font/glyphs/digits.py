@@ -6,12 +6,12 @@ import math
 
 from perfect_font.glyphs.base import ROUND, GlyphDef
 from perfect_font.glyphs.joins import corner_diag, slant_width, tangent_angle, zed
-from perfect_font.glyphs.parts import arc, arc_pt, hbar, ring, vstem
+from perfect_font.glyphs.parts import HOOK, arc, arc_pt, hbar, ring, vstem
 from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_polygon, draw_stadium_ring
 
 # Every figure is drawn in, and spaced by, one box this many units wide.
-WIDTH = 5
+WIDTH = 6
 
 
 def _box(m: Metrics) -> tuple[float, float]:
@@ -27,7 +27,7 @@ def one(pen, m: Metrics) -> None:
     cap, hs, s, u = m.cap_height, m.half_stroke, m.stroke, m.unit
     xc = WIDTH * u / 2
     vstem(pen, m, xc, 0, cap)
-    hbar(pen, m, u, 4 * u, hs)
+    hbar(pen, m, u, 5 * u, hs)
     # flag: springs from the stem's top-left corner and slants down to the base's left edge
     left = xc - hs
     draw_polygon(pen, [(left, cap), (u, cap - 0.6 * u), (u, cap - 0.6 * u - s), (left, cap - s)])
@@ -53,8 +53,8 @@ def three(pen, m: Metrics) -> None:
     cap = m.cap_height
     r = (cap + m.stroke) / 4                     # same bowls as B
     cx = WIDTH * m.unit - r
-    arc(pen, m, cx, cap - r, r, 150, -90)
-    arc(pen, m, cx, r, r, 90, -150)
+    arc(pen, m, cx, cap - r, r, 180 - HOOK, -90)
+    arc(pen, m, cx, r, r, 90, HOOK - 180)
     hbar(pen, m, cx - m.half_stroke, cx, cap / 2)  # square-cut waist
 
 
@@ -76,7 +76,7 @@ def five(pen, m: Metrics) -> None:
     r = (w - s * (1 - c45)) / (1 + c45)
     vstem(pen, m, hs, r + (r - s) * c45, cap)
     hbar(pen, m, 0, w - m.unit / 2, cap - hs)
-    arc(pen, m, w - r, r, r, 135, -145)
+    arc(pen, m, w - r, r, r, 135, HOOK - 180)
 
 
 def six(pen, m: Metrics) -> None:
@@ -84,7 +84,7 @@ def six(pen, m: Metrics) -> None:
     r = WIDTH * m.unit / 2                       # bowl and top hook are the same circle
     ring(pen, m, r, r, r)
     vstem(pen, m, m.half_stroke, r, cap - r)
-    arc(pen, m, r, cap - r, r, 180, 35)
+    arc(pen, m, r, cap - r, r, 180, HOOK)
 
 
 def seven(pen, m: Metrics) -> None:
@@ -105,7 +105,7 @@ def nine(pen, m: Metrics) -> None:
     r = WIDTH * m.unit / 2
     ring(pen, m, r, cap - r, r)
     vstem(pen, m, 2 * r - m.half_stroke, r, cap - r)
-    arc(pen, m, r, r, r, 0, -145)
+    arc(pen, m, r, r, r, 0, HOOK - 180)
 
 
 DIGITS: list[GlyphDef] = [

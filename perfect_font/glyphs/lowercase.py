@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import math
 
-from perfect_font.glyphs.base import DIAGONAL, FLAT, NARROW, ROUND, GlyphDef
+from perfect_font.glyphs.base import DIAGONAL, FLAT, MONO_WIDTH, NARROW, ROUND, GlyphDef
 from perfect_font.glyphs.joins import arm, corner_diag, zed
 from perfect_font.glyphs.parts import (
+    OPEN,
     arc,
     band_radius,
     ess,
@@ -51,7 +52,7 @@ def b(pen, m: Metrics) -> None:
 
 def c(pen, m: Metrics) -> None:
     r = m.x_height / 2
-    arc(pen, m, r, r, r, 45, 315)
+    arc(pen, m, r, r, r, OPEN, 360 - OPEN)
 
 
 def d(pen, m: Metrics) -> None:
@@ -64,14 +65,14 @@ def e(pen, m: Metrics) -> None:
     # The bowl starts where the crossbar's lower edge meets the circle, so bar and bowl
     # share that corner; it opens at the lower right exactly like c.
     a_start = -math.degrees(math.asin(hs / r))
-    arc(pen, m, r, r, r, a_start, 315)
+    arc(pen, m, r, r, r, a_start, 360 - OPEN)
     hbar(pen, m, hs, r + math.sqrt(r * r - hs * hs), r)
 
 
 def f(pen, m: Metrics) -> None:
     u, r = m.unit, m.x_height / 2
     vstem(pen, m, u + m.half_stroke, 0, m.ascender - r)
-    arc(pen, m, u + r, m.ascender - r, r, 180, 60)        # same shoulder as r
+    arc(pen, m, u + r, m.ascender - r, r, 180, OPEN)      # same shoulder as r
     _crossbar(pen, m)
 
 
@@ -80,10 +81,11 @@ def g(pen, m: Metrics) -> None:
     stem_with_tail(pen, m, m.x_height - m.half_stroke, m.x_height / 2 - m.half_stroke, m.x_height)
 
 
-def _arch_glyph(pen, m: Metrics, left_top: float | None = None) -> None:
-    """Top half of o on two stems: n, and h when the left stem runs to the ascender."""
+def _arch_glyph(pen, m: Metrics, left_top: float) -> None:
+    """Top half of o on two stems (n, h). The left stem runs the full height, so it shows
+    the same small step beside the curve as a, b, d, g, p and q."""
     x, hs = m.x_height, m.half_stroke
-    vstem(pen, m, hs, 0, x / 2 if left_top is None else left_top)
+    vstem(pen, m, hs, 0, left_top)
     half_top(pen, m, x / 2, x / 2, x / 2)
     vstem(pen, m, x - hs, 0, x / 2)
 
@@ -111,18 +113,23 @@ def k(pen, m: Metrics) -> None:
     arm(pen, m, crotch, (x, 0), m.half_stroke)
 
 
+def _m(pen, mm: Metrics, width: float) -> None:
+    """Two arches sharing the middle stem; the left stem runs full height like n's."""
+    x, hs = mm.x_height, mm.half_stroke
+    step = (width - mm.stroke) / 2
+    r = (step + mm.stroke) / 2
+    vstem(pen, mm, hs, 0, x)
+    for side in (0, 1):
+        half_top(pen, mm, r + side * step, x - r, r)
+        vstem(pen, mm, hs + (side + 1) * step, 0, x - r)
+
+
 def m(pen, mm: Metrics) -> None:
-    # two n arches that share their middle stem
-    x, hs, r = mm.x_height, mm.half_stroke, mm.x_height / 2
-    step = x - mm.stroke
-    for stem_x in (hs, hs + step, hs + 2 * step):
-        vstem(pen, mm, stem_x, 0, r)
-    half_top(pen, mm, r, r, r)
-    half_top(pen, mm, r + step, r, r)
+    _m(pen, mm, 2 * mm.x_height - mm.stroke)
 
 
 def n(pen, m: Metrics) -> None:
-    _arch_glyph(pen, m)  # symmetric arch: a clean dome, exact mirror of u (no left notch)
+    _arch_glyph(pen, m, m.x_height)
 
 
 def o(pen, m: Metrics) -> None:
@@ -141,27 +148,28 @@ def q(pen, m: Metrics) -> None:
 
 def r(pen, m: Metrics) -> None:
     r = m.x_height / 2
-    vstem(pen, m, m.half_stroke, 0, r)
-    arc(pen, m, r, r, r, 180, 60)  # n's arch, cut at 60 degrees: exactly 3 units wide
+    vstem(pen, m, m.half_stroke, 0, m.x_height)
+    arc(pen, m, r, r, r, 180, OPEN)  # n's arch, cut short: exactly 4 units wide
 
 
 def s(pen, m: Metrics) -> None:
-    ess(pen, m, 3 * m.unit, m.x_height)
+    ess(pen, m, 4 * m.unit, m.x_height)
 
 
 def t(pen, m: Metrics) -> None:
-    # f upside down, on a stem that stops halfway between x-height and cap height
+    # f upside down, on a stem 2 units taller than x-height
     u, r = m.unit, m.x_height / 2
     vstem(pen, m, u + m.half_stroke, r, m.x_height + 2 * u)
-    arc(pen, m, u + r, r, r, 180, 300)
+    arc(pen, m, u + r, r, r, 180, 360 - OPEN)
     _crossbar(pen, m)
 
 
 def u(pen, m: Metrics) -> None:
+    # n turned upside down, so the full-height stem is on the right
     x, hs = m.x_height, m.half_stroke
     vstem(pen, m, hs, x / 2, x)
     half_bottom(pen, m, x / 2, x / 2, x / 2)
-    vstem(pen, m, x - hs, x / 2, x)
+    vstem(pen, m, x - hs, 0, x)
 
 
 def v(pen, m: Metrics) -> None:
@@ -170,7 +178,7 @@ def v(pen, m: Metrics) -> None:
 
 
 def w(pen, m: Metrics) -> None:
-    double_vee(pen, m, 7 * m.unit, m.x_height)
+    double_vee(pen, m, 9 * m.unit, m.x_height)
 
 
 def x(pen, m: Metrics) -> None:
@@ -201,14 +209,14 @@ LOWERCASE: list[GlyphDef] = [
     GlyphDef("c", 0x63, c, ROUND, box=lambda m: (0, m.x_height)),
     GlyphDef("d", 0x64, d, ROUND),
     GlyphDef("e", 0x65, e, ROUND),
-    GlyphDef("f", 0x66, f, NARROW, box=lambda m: (0, 3.5 * m.unit)),
+    GlyphDef("f", 0x66, f, NARROW, box=lambda m: (0, 4 * m.unit)),
     GlyphDef("g", 0x67, g, ROUND),
     GlyphDef("h", 0x68, h, FLAT),
     GlyphDef("i", 0x69, i, FLAT),
     GlyphDef("j", 0x6A, j, FLAT, box=lambda m: (m.x_height - m.stroke - m.unit, m.x_height)),
     GlyphDef("k", 0x6B, k, FLAT),
     GlyphDef("l", 0x6C, _l, FLAT),
-    GlyphDef("m", 0x6D, m, FLAT),
+    GlyphDef("m", 0x6D, m, FLAT, mono_recipe=lambda p, m: _m(p, m, MONO_WIDTH * m.unit)),
     GlyphDef("n", 0x6E, n, FLAT),
     GlyphDef("o", 0x6F, o, ROUND),
     GlyphDef("p", 0x70, p, ROUND),
@@ -218,7 +226,8 @@ LOWERCASE: list[GlyphDef] = [
     GlyphDef("t", 0x74, t, NARROW),
     GlyphDef("u", 0x75, u, FLAT),
     GlyphDef("v", 0x76, v, DIAGONAL),
-    GlyphDef("w", 0x77, w, DIAGONAL),
+    GlyphDef("w", 0x77, w, DIAGONAL,
+             mono_recipe=lambda p, m: double_vee(p, m, MONO_WIDTH * m.unit, m.x_height)),
     GlyphDef("x", 0x78, x, DIAGONAL),
     GlyphDef("y", 0x79, y, DIAGONAL),
     GlyphDef("z", 0x7A, z, FLAT),

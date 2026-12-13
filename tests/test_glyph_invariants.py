@@ -107,8 +107,7 @@ def test_stem_width_equals_stroke(m):
 
 
 @pytest.mark.parametrize(
-    "name", ["o", "O", "A", "H", "T", "V", "X", "x", "v", "M", "W", "I", "eight",
-             "u", "U", "n", "m"]
+    "name", ["o", "O", "A", "H", "T", "V", "X", "x", "v", "M", "W", "I", "eight", "U"]
 )
 def test_vertical_axis_symmetry(name, m):
     pts = _points(name, m)

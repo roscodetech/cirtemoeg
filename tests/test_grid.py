@@ -1,4 +1,4 @@
-"""Every letter is built from one unit (1/8 of cap height) and one shared circle."""
+"""Every letter is built from one unit (1/10 of cap height) and one shared circle."""
 
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ M = Metrics()
 U = M.unit
 
 WIDTHS = {
-    1: "il", 3: "rs", 4: "abdeghjknopquvxyzftJ", 5: "BEFLPRS", 6: "ADHKNTUVXYZ",
-    7: "mw", 8: "GMOQ", 10: "W",
+    1: "il", 4: "crs", 5: "abdeghjknopquvxyzftJ", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
+    8: "C", 9: "mwM", 10: "GOQ", 12: "W",
 }
 
 
@@ -65,3 +65,43 @@ def test_bowl_letters_and_digits_share_their_advance():
     font = build_ufo(list(REGISTRY.values()), M, mono=False)
     assert len({font[REGISTRY[c].name].width for c in "abcdeopqg"}) == 1
     assert len({font[g.name].width for g in DIGITS}) == 1
+
+
+@pytest.mark.parametrize("char", "abdghmnpqru")
+def test_every_stem_steps_one_tenth_beside_its_curve(char):
+    """Where a curve joins a full-height stem, the step is 1/10 of x-height everywhere."""
+    rec = RecordingPen()
+    path = pathops.Path()
+    REGISTRY[char].recipe(path.getPen(), M)
+    path.simplify(fix_winding=True)
+    path.draw(rec)
+    points = {(round(a[-1][0]), round(a[-1][1])) for _op, a in rec.value if a}
+    x, step = M.x_height, M.x_height / 10
+    stems = {M.stroke, x - M.stroke}
+    assert points & {(s, y) for s in stems for y in (step, x - step)}
+
+
+def test_e_is_five_equal_bands():
+    """stroke, gap, stroke, gap, stroke: each one unit, read up the middle of the e."""
+    path = pathops.Path()
+    REGISTRY["e"].recipe(path.getPen(), M)
+    path.simplify(fix_winding=True)
+    column = pathops.Path()
+    pen = column.getPen()
+    mid = M.x_height / 2
+    pen.moveTo((mid - 1, 0)); pen.lineTo((mid + 1, 0))
+    pen.lineTo((mid + 1, M.x_height)); pen.lineTo((mid - 1, M.x_height)); pen.closePath()
+    hit = pathops.op(path, column, pathops.PathOp.INTERSECTION, fix_winding=True)
+    bands = sorted((c.bounds[1], c.bounds[3]) for c in hit.contours)
+    wanted = [(0, U), (2 * U, 3 * U), (4 * U, 5 * U)]
+    assert len(bands) == 3
+    for got, want in zip(bands, wanted):
+        assert got == pytest.approx(want, abs=0.5)
+
+
+def test_no_mono_glyph_leaves_its_cell():
+    font = build_ufo(list(REGISTRY.values()), M, mono=True)
+    for glyph in font:
+        box = glyph.getBounds(font)
+        if box is not None:
+            assert box.xMin >= U / 2 - 1 and box.xMax <= glyph.width - U / 2 + 1, glyph.name

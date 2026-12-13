@@ -13,6 +13,12 @@ from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_diag, draw_disc, draw_ring, draw_ring_arc, draw_stroke
 
 
+# Every opening and hook is cut on the 3-4-5 triangle, so stroke ends land on whole or half
+# units: c, r, f and t stop at cos = 3/5, the flatter hooks of S, 3, 5, 6 and 9 at sin = 3/5.
+OPEN = math.degrees(math.acos(0.6))
+HOOK = 90 - OPEN
+
+
 def diag(pen, m: Metrics, p0, p1) -> None:
     """A diagonal of constant *visual* (perpendicular) weight, ends cut flush on the
     horizontal lines through p0/p1 so terminals never spike past a metric line.
@@ -124,10 +130,10 @@ def ess(pen, m: Metrics, width: float, height: float) -> None:
     r = (height + s) / 4
     left, right = r, width - r
     top, bottom = height - r, r
-    arc(pen, m, right, top, r, 30, 90)
+    arc(pen, m, right, top, r, HOOK, 90)
     arc(pen, m, left, top, r, 90, 270)
     arc(pen, m, right, bottom, r, -90, 90)
-    arc(pen, m, left, bottom, r, 210, 270)
+    arc(pen, m, left, bottom, r, 180 + HOOK, 270)
     if right > left:
         for y in (height - hs, height / 2, hs):
             hbar(pen, m, left, right, y)

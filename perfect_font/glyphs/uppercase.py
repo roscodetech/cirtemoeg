@@ -5,9 +5,10 @@ from __future__ import annotations
 import math
 
 from perfect_font import geometry as g
-from perfect_font.glyphs.base import DIAGONAL, FLAT, ROUND, GlyphDef
+from perfect_font.glyphs.base import DIAGONAL, FLAT, MONO_WIDTH, ROUND, GlyphDef
 from perfect_font.glyphs.joins import arm, corner_diag, slant_width, zed
 from perfect_font.glyphs.parts import (
+    OPEN,
     arc,
     arc_pt,
     band_radius,
@@ -21,16 +22,16 @@ from perfect_font.glyphs.parts import (
 )
 from perfect_font.glyphs.strokes import double_vee, draw_chevron
 from perfect_font.metrics import Metrics
-from perfect_font.pens import draw_polygon, draw_stroke
+from perfect_font.pens import draw_polygon, draw_stadium_ring, draw_stroke
 
 
 def _C_arc(pen, m: Metrics, r: float) -> None:
-    arc(pen, m, r, r, r, 45, 315)
+    arc(pen, m, r, r, r, OPEN, 360 - OPEN)
 
 
 def A(pen, m: Metrics) -> None:
     cap = m.cap_height
-    w = 6 * m.unit
+    w = 7 * m.unit
     apex = (w / 2, m.pointed_top(cap))
     draw_chevron(pen, m, (0.0, 0.0), (w, 0.0), apex)
     # crossbar spans only the inner gap between the legs; ends tucked inside the leg
@@ -43,8 +44,8 @@ def A(pen, m: Metrics) -> None:
 
 def B(pen, m: Metrics) -> None:
     vstem(pen, m, m.half_stroke, 0, m.cap_height)
-    waist_bowl(pen, m, 5 * m.unit, top=True)
-    waist_bowl(pen, m, 5 * m.unit, top=False)
+    waist_bowl(pen, m, 6 * m.unit, top=True)
+    waist_bowl(pen, m, 6 * m.unit, top=False)
 
 
 def C(pen, m: Metrics) -> None:
@@ -62,26 +63,26 @@ def D(pen, m: Metrics) -> None:
 
 def E(pen, m: Metrics) -> None:
     F(pen, m)
-    hbar(pen, m, 0, 5 * m.unit, m.half_stroke)
+    hbar(pen, m, 0, 6 * m.unit, m.half_stroke)
 
 
 def F(pen, m: Metrics) -> None:
     cap, hs, u = m.cap_height, m.half_stroke, m.unit
     vstem(pen, m, hs, 0, cap)
-    hbar(pen, m, 0, 5 * u, cap - hs)
-    hbar(pen, m, 0, 4 * u, cap / 2)
+    hbar(pen, m, 0, 6 * u, cap - hs)
+    hbar(pen, m, 0, 5 * u, cap / 2)
 
 
 def G(pen, m: Metrics) -> None:
     r = m.cap_height / 2
     # C's circle carried round to 3 o'clock, where its flat end is the bar's top edge.
-    arc(pen, m, r, r, r, 45, 360)
+    arc(pen, m, r, r, r, OPEN, 360)
     hbar(pen, m, r, 2 * r - m.half_stroke, r - m.half_stroke)
 
 
 def H(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
-    w = 6 * m.unit
+    w = 7 * m.unit
     vstem(pen, m, hs, 0, cap)
     vstem(pen, m, w - hs, 0, cap)
     hbar(pen, m, hs, w - hs, cap / 2)
@@ -92,14 +93,14 @@ def I(pen, m: Metrics) -> None:
 
 
 def J(pen, m: Metrics) -> None:
-    # the same 4-unit hook as g and j, standing on the baseline
+    # the same 5-unit hook as g and j, standing on the baseline
     r, hs = m.x_height / 2, m.half_stroke
     vstem(pen, m, 2 * r - hs, r, m.cap_height)
     half_bottom(pen, m, r, r, r)
 
 
 def K(pen, m: Metrics) -> None:
-    cap, w = m.cap_height, 6 * m.unit
+    cap, w = m.cap_height, 7 * m.unit
     vstem(pen, m, m.half_stroke, 0, cap)
     crotch = (m.stroke * 1.45, cap / 2)
     arm(pen, m, crotch, (w, cap), m.half_stroke)
@@ -109,12 +110,12 @@ def K(pen, m: Metrics) -> None:
 def L(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
     vstem(pen, m, hs, 0, cap)
-    hbar(pen, m, 0, 5 * m.unit, hs)
+    hbar(pen, m, 0, 6 * m.unit, hs)
 
 
-def M(pen, m: Metrics) -> None:
+def M(pen, m: Metrics, units: float = 9) -> None:
     cap, hs = m.cap_height, m.half_stroke
-    w = 8 * m.unit
+    w = units * m.unit
     vstem(pen, m, hs, 0, cap)
     vstem(pen, m, w - hs, 0, cap)
     # inner vee as a sharp chevron from the two stem tops down to a baseline-near vertex
@@ -123,7 +124,7 @@ def M(pen, m: Metrics) -> None:
 
 def N(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
-    w = 6 * m.unit
+    w = 7 * m.unit
     vstem(pen, m, hs, 0, cap)
     vstem(pen, m, w - hs, 0, cap)
     corner_diag(pen, m, (0, cap), (w, 0))
@@ -136,40 +137,44 @@ def O(pen, m: Metrics) -> None:
 
 def P(pen, m: Metrics) -> None:
     vstem(pen, m, m.half_stroke, 0, m.cap_height)
-    waist_bowl(pen, m, 5 * m.unit, top=True)
+    waist_bowl(pen, m, 6 * m.unit, top=True)
+
+
+def _tail(pen, m: Metrics, r: float) -> None:
+    """Q's 45-degree spoke, square-cut, whose lowest corner sits on the baseline."""
+    r_out = r * math.sqrt(2) - m.half_stroke
+    draw_stroke(pen, arc_pt(r, r, r * 0.46, -45), arc_pt(r, r, r_out, -45), m.stroke)
 
 
 def Q(pen, m: Metrics) -> None:
-    r, hs = m.cap_height / 2, m.half_stroke
+    r = m.cap_height / 2
     ring(pen, m, r, r, r)
-    # tail: a 45-degree spoke, square-cut, whose lowest corner sits on the baseline
-    r_out = r * math.sqrt(2) - hs
-    draw_stroke(pen, arc_pt(r, r, r * 0.46, -45), arc_pt(r, r, r_out, -45), m.stroke)
+    _tail(pen, m, r)
 
 
 def R(pen, m: Metrics) -> None:
     P(pen, m)
     # leg springs from inside the waist bar, where its flat top never shows
-    w, mid = 5 * m.unit, m.cap_height / 2
+    w, mid = 6 * m.unit, m.cap_height / 2
     start = w - (m.cap_height + m.stroke) / 4
     h = slant_width(m.stroke, w - start, mid)
     draw_polygon(pen, [(start - h, mid), (start, mid), (w, 0), (w - h, 0)])
 
 
 def S(pen, m: Metrics) -> None:
-    ess(pen, m, 5 * m.unit, m.cap_height)
+    ess(pen, m, 6 * m.unit, m.cap_height)
 
 
 def T(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
-    w = 6 * m.unit
+    w = 7 * m.unit
     hbar(pen, m, 0, w, cap - hs)
     vstem(pen, m, w / 2, 0, cap - hs)
 
 
 def U(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
-    w = 6 * m.unit
+    w = 7 * m.unit
     r = w / 2
     vstem(pen, m, hs, r, cap)
     vstem(pen, m, w - hs, r, cap)
@@ -178,23 +183,23 @@ def U(pen, m: Metrics) -> None:
 
 def V(pen, m: Metrics) -> None:
     cap = m.cap_height
-    w = 6 * m.unit
+    w = 7 * m.unit
     draw_chevron(pen, m, (0.0, cap), (w, cap), (w / 2, m.pointed_bottom(0)))
 
 
 def W(pen, m: Metrics) -> None:
-    double_vee(pen, m, 10 * m.unit, m.cap_height)
+    double_vee(pen, m, 12 * m.unit, m.cap_height)
 
 
 def X(pen, m: Metrics) -> None:
-    cap, w = m.cap_height, 6 * m.unit
+    cap, w = m.cap_height, 7 * m.unit
     corner_diag(pen, m, (0, 0), (w, cap))
     corner_diag(pen, m, (0, cap), (w, 0))
 
 
 def Y(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
-    w = 6 * m.unit
+    w = 7 * m.unit
     xc, mid = w / 2, cap * 0.5
     vstem(pen, m, xc, 0, mid)
     # each arm's outer edge lands on the stem's top corner; inner edges meet on the axis
@@ -208,33 +213,61 @@ def Y(pen, m: Metrics) -> None:
 
 
 def Z(pen, m: Metrics) -> None:
-    zed(pen, m, 6 * m.unit, m.cap_height)
+    zed(pen, m, 7 * m.unit, m.cap_height)
+
+
+def _mono_O(pen, m: Metrics) -> None:
+    r = MONO_WIDTH * m.unit / 2
+    draw_stadium_ring(pen, r, m.cap_height / 2, r, m.cap_height / 2 - r, m.stroke)
+
+
+def _mono_C(pen, m: Metrics, end: float = 360 - OPEN) -> None:
+    r, cap = MONO_WIDTH * m.unit / 2, m.cap_height
+    arc(pen, m, r, cap - r, r, OPEN, 180)
+    vstem(pen, m, m.half_stroke, r, cap - r)
+    arc(pen, m, r, r, r, 180, end)
+
+
+def _mono_G(pen, m: Metrics) -> None:
+    r, hs, mid = MONO_WIDTH * m.unit / 2, m.half_stroke, m.cap_height / 2
+    _mono_C(pen, m, 360)
+    vstem(pen, m, 2 * r - hs, r, mid)
+    hbar(pen, m, r, 2 * r, mid - hs)
+
+
+def _mono_Q(pen, m: Metrics) -> None:
+    _mono_O(pen, m)
+    _tail(pen, m, MONO_WIDTH * m.unit / 2)
+
+
+def _mono_W(pen, m: Metrics) -> None:
+    double_vee(pen, m, MONO_WIDTH * m.unit, m.cap_height)
 
 
 UPPERCASE: list[GlyphDef] = [
     GlyphDef("A", 0x41, A, DIAGONAL),
     GlyphDef("B", 0x42, B, FLAT),
-    GlyphDef("C", 0x43, C, ROUND, box=lambda m: (0, m.cap_height)),
+    GlyphDef("C", 0x43, C, ROUND, box=lambda m: (0, 9 * m.unit), mono_recipe=_mono_C),
     GlyphDef("D", 0x44, D, FLAT),
     GlyphDef("E", 0x45, E, FLAT),
     GlyphDef("F", 0x46, F, FLAT),
-    GlyphDef("G", 0x47, G, ROUND),
+    GlyphDef("G", 0x47, G, ROUND, mono_recipe=_mono_G),
     GlyphDef("H", 0x48, H, FLAT),
     GlyphDef("I", 0x49, I, FLAT),
     GlyphDef("J", 0x4A, J, FLAT),
     GlyphDef("K", 0x4B, K, FLAT),
     GlyphDef("L", 0x4C, L, FLAT),
-    GlyphDef("M", 0x4D, M, FLAT),
+    GlyphDef("M", 0x4D, M, FLAT, mono_recipe=lambda p, m: M(p, m, MONO_WIDTH)),
     GlyphDef("N", 0x4E, N, FLAT),
-    GlyphDef("O", 0x4F, O, ROUND),
+    GlyphDef("O", 0x4F, O, ROUND, mono_recipe=_mono_O),
     GlyphDef("P", 0x50, P, FLAT),
-    GlyphDef("Q", 0x51, Q, ROUND),
+    GlyphDef("Q", 0x51, Q, ROUND, mono_recipe=_mono_Q),
     GlyphDef("R", 0x52, R, FLAT),
     GlyphDef("S", 0x53, S, ROUND),
     GlyphDef("T", 0x54, T, DIAGONAL),
     GlyphDef("U", 0x55, U, FLAT),
     GlyphDef("V", 0x56, V, DIAGONAL),
-    GlyphDef("W", 0x57, W, DIAGONAL),
+    GlyphDef("W", 0x57, W, DIAGONAL, mono_recipe=_mono_W),
     GlyphDef("X", 0x58, X, DIAGONAL),
     GlyphDef("Y", 0x59, Y, DIAGONAL),
     GlyphDef("Z", 0x5A, Z, FLAT),

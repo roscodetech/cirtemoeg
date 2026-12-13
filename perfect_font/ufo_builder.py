@@ -21,7 +21,8 @@ def _draw_into(font_glyph, gdef: GlyphDef, metrics: Metrics, *, mono: bool) -> i
         return metrics.mono_advance if mono else metrics.cap_height // 2
 
     recording = RecordingPen()
-    gdef.recipe(recording, metrics)
+    recipe = gdef.mono_recipe if mono and gdef.mono_recipe else gdef.recipe
+    recipe(recording, metrics)
 
     bounds_pen = BoundsPen(None)
     recording.replay(bounds_pen)
@@ -29,7 +30,7 @@ def _draw_into(font_glyph, gdef: GlyphDef, metrics: Metrics, *, mono: bool) -> i
         raise ValueError(f"glyph {gdef.name!r} produced no contours")
 
     x0, y0, x1, y1 = bounds_pen.bounds
-    if gdef.box is not None:
+    if gdef.box is not None and not mono:
         x0, x1 = gdef.box(metrics)
     advance, dx = spacing.place(metrics, gdef.spacing, (x0, y0, x1, y1), mono=mono)
     recording.replay(TransformPen(font_glyph.getPen(), Offset(dx, 0)))
