@@ -97,7 +97,7 @@ def test_bowl_letters_and_digits_share_their_advance():
     assert len({font[g.name].width for g in DIGITS}) == 1
 
 
-@pytest.mark.parametrize("char", "abdghmnpqru")
+@pytest.mark.parametrize("char", "abdghmnpqu")
 def test_every_stem_steps_one_tenth_beside_its_curve(char):
     """Where a curve joins a full-height stem, the step is 1/10 of x-height everywhere."""
     rec = RecordingPen()
@@ -200,11 +200,11 @@ def _window(path: pathops.Path, x0: float, x1: float, y1: float, dx: float = 0) 
 
 @pytest.mark.parametrize("ending", ENDINGS)
 def test_foot_of_t_is_the_top_of_r_turned_over(ending):
-    """The loop beside the stem is one shape: bottom of t, top of r, top of f, foot of e."""
+    """Bottom of t, top of r and top of f are one shape, stem included: no corner on any."""
     m, r = Metrics(ending=ending), M.x_height / 2
-    loop = _window(outline("t", m=m), U, 9 * U, r, dx=U)
-    assert same_shape(loop, _window(outline("r", "flip", m), U, 9 * U, r))
-    assert same_shape(loop, _window(outline("f", "flip", m), U, 9 * U, r, dx=U))
+    loop = _window(outline("t", m=m), 0, 9 * U, r, dx=U)
+    assert same_shape(loop, _window(outline("r", "flip", m), 0, 9 * U, r))
+    assert same_shape(loop, _window(outline("f", "flip", m), 0, 9 * U, r, dx=U))
 
 
 def test_upright_endings_are_vertical():

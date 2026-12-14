@@ -296,3 +296,9 @@ Roscoe: both cuts look good on c; apply each to every letter; foot of t = top of
 - [x] Families: Cirtemoeg (slanted), Cirtemoeg Upright, Cirtemoeg Flat; Sans and Mono each.
 - [x] Test: the loops of t, r and f are the same shape in all three.
 - [ ] Not changed: & @ ( ).
+
+## r without its corner (2026-12-14)
+Roscoe: the top of r should match the top of s, without the corner sticking out.
+- [x] r's stem now runs into its curve, as t, f and s do. Replaces the earlier full-height stem.
+- [x] The r/t/f test now includes the stem, not only the loop beside it.
+- [ ] n m h u p q b d a g keep their step.

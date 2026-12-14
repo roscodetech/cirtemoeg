@@ -150,8 +150,9 @@ def q(pen, m: Metrics) -> None:
 
 
 def r(pen, m: Metrics) -> None:
+    # the foot of t turned over: the stem runs into the curve, with no corner above it
     r = m.x_height / 2
-    vstem(pen, m, m.half_stroke, 0, m.x_height)
+    vstem(pen, m, m.half_stroke, 0, r)
     arc(pen, m, r, r, r, 90, 180)
     finish(pen, m, r, r, m.x_height, m.x_height, up=False)
 
