@@ -329,6 +329,9 @@ Measured on the built Cirtemoeg Sans:
 - [x] 319 characters (was 83): accents, quotes, dashes, brackets, currency, maths.
 - [ ] Capitals with accents rise above the line: tight against descenders on the line above.
 
+## Checkpoint v1.1 (2026-12-14)
+Tag `cirtemoeg-v1.1`: the list above done, 319 characters, redrawn &. Roscoe is happy with it.
+
 ## Later: the full font pack (not started, waiting for Roscoe to say the Regular is done)
 - [ ] Finish the Regular first (list above): every weight and italic inherits it.
 - [ ] Weights: `--stroke` already builds other weights, but three rules assume stroke = 1 unit and
