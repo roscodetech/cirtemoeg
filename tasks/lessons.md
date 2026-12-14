@@ -20,3 +20,7 @@ for lowercase curves. Never tune a letter with its own one-off ratio.
 ## A letter in a family follows the family's rule, in every version
 **Correction (2026-12-14):** I rounded r in the main font while n m u p kept their stem corner. Roscoe: "r seems to be missing its stem".
 **Rule:** When a request changes one letter of a family, show it beside the rest of that family before shipping. If it then stands out, offer the change as an alternative font instead.
+
+## On the grid is not the same as good
+**Correction (2026-12-14):** I put & on the grid and shipped it, though it was an 8 with a stick on its side. Roscoe: "that is horrible".
+**Rule:** Before shipping a symbol, look at it large, beside letters, and ask whether it is the form people write. Fix the form first, then the measurements. If I have doubts about a shape, redraw it; do not hand it over with "have a look at this one".

@@ -115,6 +115,18 @@ def test_open_figures_have_whole_widths(name, units):
     assert x1 - x0 == pytest.approx(units * U, abs=0.2)
 
 
+@pytest.mark.parametrize("mono,units", [(False, 8), (True, 7)])
+def test_ampersand_leg_reaches_the_baseline_corner(mono, units):
+    """A real &: its leg stands on the baseline past the bowl, its arm is an x-height stem."""
+    glyph, path = REGISTRY["ampersand"], pathops.Path()
+    (glyph.mono_recipe if mono else glyph.recipe)(path.getPen(), M)
+    path.simplify(fix_winding=True)
+    assert path.bounds == pytest.approx((0, 0, units * U, M.cap_height), abs=0.2)
+    points = [p for _, pts in path.segments for p in pts]
+    assert any(p == pytest.approx((units * U, 0), abs=0.2) for p in points)
+    assert any(p == pytest.approx((6 * U, M.x_height), abs=0.2) for p in points)
+
+
 @pytest.mark.parametrize("char", "IilJj")
 def test_mono_narrow_letters_fill_their_cell(char):
     """No letter in Mono may be a lone 1-unit stem adrift in an 8-unit cell."""

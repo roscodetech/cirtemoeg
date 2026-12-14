@@ -7,7 +7,7 @@ import math
 from fontTools.pens.transformPen import TransformPen
 
 from perfect_font.glyphs.base import MONO_WIDTH, GlyphDef
-from perfect_font.glyphs.joins import corner_diag, crossed_belt_angle
+from perfect_font.glyphs.joins import corner_diag, crossed_belt_angle, slant_width, tangent_angle
 from perfect_font.glyphs.parts import (
     arc,
     arc_pt,
@@ -169,22 +169,31 @@ def dollar(pen, m: Metrics) -> None:
     vstem(pen, m, w / 2, -m.unit, cap + m.unit)
 
 
+def _ampersand(pen, m: Metrics, width: float) -> None:
+    # One pen line: the leg rises from the baseline, loops over a circle 4 units wide, crosses
+    # itself, rounds a circle 6 wide and ends in a stem at x-height. Every join is a tangent.
+    u, s, hs = m.unit, m.stroke, m.half_stroke
+    r_top, r_bot = 2 * u, 3 * u
+    top, bot = (2.5 * u, m.cap_height - r_top), (r_bot, r_bot)
+    axis, wrap = crossed_belt_angle(top, r_top - hs, bot, r_bot - hs)
+    cross = axis - wrap
+    draw_stroke(pen, arc_pt(*top, r_top - hs, cross), arc_pt(*bot, r_bot - hs, cross + 180), s)
+    # the leg's right edge runs from the loop to the corner of the box, as in 2 (mirrored)
+    leg = 180 - tangent_angle((-top[0], top[1]), r_top - s, (-width, 0))
+    inner, outer = arc_pt(*top, r_top - s, leg), arc_pt(*top, r_top, leg)
+    foot = slant_width(s, width - inner[0], inner[1])
+    draw_polygon(pen, [outer, (width - foot, 0), (width, 0), inner])
+    carc(pen, m, *top, r_top - hs, cross, leg)
+    carc(pen, m, *bot, r_bot - hs, cross + 180, 360)
+    vstem(pen, m, 2 * r_bot - hs, r_bot, m.x_height)
+
+
 def ampersand(pen, m: Metrics) -> None:
-    # A figure-eight belt round two circles: the crossing strokes are true tangents of
-    # both loops, so nothing kinks. A square-cut tail leaves the bowl radially.
-    cap, hs = m.cap_height, m.half_stroke
-    rt, rb = cap * 0.14, cap * 0.21      # centreline radii
-    cxb = rb + hs
-    top, bot = (cxb - cap * 0.02, cap - hs - rt), (cxb, hs + rb)
-    axis, wrap = crossed_belt_angle(top, rt, bot, rb)
-    carc(pen, m, *top, rt, axis - wrap, axis + wrap)
-    carc(pen, m, *bot, rb, axis + 180 - wrap, axis + 180 + wrap)
-    for side in (-1, 1):
-        a = axis + side * wrap
-        draw_stroke(pen, arc_pt(*top, rt, a), arc_pt(*bot, rb, a + 180), m.stroke)
-    lean = math.radians(20)              # the tail stops exactly 7 units from the left edge
-    reach = (7 * m.unit - cxb - hs * math.sin(lean)) / math.cos(lean)
-    draw_stroke(pen, arc_pt(*bot, rb, 20), arc_pt(*bot, reach, 20), m.stroke)
+    _ampersand(pen, m, 8 * m.unit)
+
+
+def _mono_ampersand(pen, m: Metrics) -> None:
+    _ampersand(pen, m, MONO_WIDTH * m.unit)
 
 
 def at(pen, m: Metrics) -> None:
@@ -242,6 +251,6 @@ PUNCTUATION: list[GlyphDef] = [
     GlyphDef("numbersign", 0x23, numbersign),
     GlyphDef("percent", 0x25, percent, mono_recipe=_mono_percent),
     GlyphDef("dollar", 0x24, dollar),
-    GlyphDef("ampersand", 0x26, ampersand),
+    GlyphDef("ampersand", 0x26, ampersand, mono_recipe=_mono_ampersand),
     GlyphDef("at", 0x40, at, mono_recipe=_mono_at),
 ]
