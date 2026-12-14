@@ -14,7 +14,7 @@ from perfect_font.pens import draw_diag, draw_disc, draw_ring, draw_ring_arc, dr
 
 
 # Every opening and hook is cut on the 3-4-5 triangle, so stroke ends land on whole or half
-# units: c, r, f and t stop at cos = 3/5, the flatter hooks of S, 3, 5, 6 and 9 at sin = 3/5.
+# units: c, r, f and t stop at cos = 3/5, the flatter ones of e, S, 3, 5, 6 and 9 at sin = 3/5.
 OPEN = math.degrees(math.acos(0.6))
 HOOK = 90 - OPEN
 
@@ -89,7 +89,7 @@ def stem_with_tail(pen, m: Metrics, stem_x: float, radius: float, top: float) ->
     """A descender stem whose foot curls left and opens on the 3-4-5 cut.
 
     Shared by g and j, so their tails are identical. The curl is t's foot mirrored: the
-    same circle and the same cut as c, e and t, 4 units wide, resting on the descender line.
+    same circle and the same cut as c and t, 4 units wide, resting on the descender line.
     """
     ctr_y = m.descender + radius + m.half_stroke
     vstem(pen, m, stem_x, ctr_y, top)

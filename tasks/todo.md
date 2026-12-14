@@ -274,3 +274,7 @@ Roscoe: gaps differ (A B vs C D) and j's tail runs under i.
 - [x] .ttf kerning was 1/4 strength (not scaled with the 4x grid): fixed, plus a kern table.
 - [x] Proof sheets now draw kerning (Pillow was dropping it).
 - [ ] Mono: bars on I i l j, waiting on Roscoe.
+
+## e as a circle with a gap (2026-12-14)
+Roscoe: e flicks up instead of reading as a circle with a gap.
+- [x] The bowl runs on to the S/5/6 cut, so the gap is 1 unit on the outside edge (was 1.5).

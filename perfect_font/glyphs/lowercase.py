@@ -7,6 +7,7 @@ import math
 from perfect_font.glyphs.base import MONO_WIDTH, GlyphDef
 from perfect_font.glyphs.joins import arm, corner_diag, zed
 from perfect_font.glyphs.parts import (
+    HOOK,
     OPEN,
     arc,
     band_radius,
@@ -63,9 +64,10 @@ def d(pen, m: Metrics) -> None:
 def e(pen, m: Metrics) -> None:
     r, hs = m.x_height / 2, m.half_stroke
     # The bowl starts where the crossbar's lower edge meets the circle, so bar and bowl
-    # share that corner; it opens at the lower right exactly like c.
+    # share that corner. It carries on round to the flatter 3-4-5 cut, leaving a gap of
+    # exactly one unit on the outside: a circle with a bar and a gap, not a c with a bar.
     a_start = -math.degrees(math.asin(hs / r))
-    arc(pen, m, r, r, r, a_start, 360 - OPEN)
+    arc(pen, m, r, r, r, a_start, 360 - HOOK)
     hbar(pen, m, hs, r + math.sqrt(r * r - hs * hs), r)
 
 

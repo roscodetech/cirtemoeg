@@ -110,7 +110,8 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 | 12 | `W` |
 
 - Heights: x-height 5, `t` and the i/j dots 7, capitals and ascenders 10, descenders -5.
-- `e` is five equal bands: stroke, gap, stroke, gap, stroke.
+- `e` is five equal bands: stroke, gap, stroke, gap, stroke. It is `o` with a bar and one gap,
+  and that gap is 1 unit on the outside edge.
 - Where a curve meets a full-height stem (`a b d g h m n p q r u`) the step beside it is
   exactly 1/10 of x-height. `b d p q` are one shape turned, and so are `n u`.
 - Openings are cut on the 3-4-5 triangle, so stroke ends land on whole or half units.
