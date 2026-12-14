@@ -25,8 +25,9 @@ def _build_one(cfg: BuildConfig, out_dir: Path, proof: bool) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Build the parametric geometric font.")
-    p.add_argument("--all", action="store_true", help="build all variants (sans+mono)")
+    p.add_argument("--all", action="store_true", help="build sans+mono, plus the Flat alternative of each")
     p.add_argument("--mono", action="store_true", help="monospace spacing")
+    p.add_argument("--flat", action="store_true", help="the Flat alternative (s-style endings)")
     p.add_argument("--optical", action="store_true", help="enable optical overshoot")
     p.add_argument("--cap", type=int, default=None, help="cap height override")
     p.add_argument("--stroke", type=int, default=None, help="stroke weight override")
@@ -42,9 +43,10 @@ def main(argv: list[str] | None = None) -> int:
         overshoot=args.overshoot,
     )
     if args.all:
-        configs = [BuildConfig(mono=False, **base), BuildConfig(mono=True, **base)]
+        configs = [BuildConfig(mono=mono, flat=flat, **base)
+                   for flat in (False, True) for mono in (False, True)]
     else:
-        configs = [BuildConfig(mono=args.mono, **base)]
+        configs = [BuildConfig(mono=args.mono, flat=args.flat, **base)]
 
     args.out.mkdir(parents=True, exist_ok=True)
     print(f"Building into {args.out}/")

@@ -23,8 +23,9 @@ CAP_BAND = [*"ABCDEFGHIJKLMNOPQRSTUVWXYZ", "zero", "one", "two", "three", "four"
             "percent", "numbersign"]
 
 
-@pytest.fixture(params=[Metrics(), Metrics(stroke=80), Metrics(stroke=118)],
-                ids=["regular", "light", "bold"])
+@pytest.fixture(params=[Metrics(), Metrics(stroke=80), Metrics(stroke=118),
+                        Metrics(flat_endings=True)],
+                ids=["regular", "light", "bold", "flat"])
 def m(request) -> Metrics:
     return request.param
 
@@ -74,8 +75,8 @@ def test_quotes_hang_from_cap(name, m):
 
 @pytest.mark.parametrize("name", ["C", "G", "O", "c", "e", "o"])
 def test_round_glyphs_stay_inside_their_circle(name, m):
-    """Crossbars of e and G must not poke past the circle's right-hand edge. Open letters
-    leave the circle only for their shared ending, which must stay inside the circle's box."""
+    """Crossbars of e and G must not poke past the circle's right-hand edge. Only the
+    Flat alternative leaves the circle, and then just for endings inside the circle's box."""
     d = m.cap_height if name.isupper() else m.x_height
     r = d / 2
     rec = RecordingPen()
@@ -83,7 +84,7 @@ def test_round_glyphs_stay_inside_their_circle(name, m):
     for op, args in rec.value:
         if args:
             px, py = args[-1]
-            if name in "cCeG" and px > r and abs(py - r) > m.half_stroke + TOL:
+            if m.flat_endings and name in "cCeG" and px > r and abs(py - r) > m.half_stroke + TOL:
                 assert px <= d + TOL and -TOL <= py <= d + TOL
                 continue
             assert math.hypot(px - r, py - r) <= r + TOL, f"{name} pokes out at {args[-1]}"

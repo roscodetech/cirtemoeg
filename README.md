@@ -35,16 +35,18 @@ Dependencies are pure-Python / prebuilt wheels (`fontmake`, `ufoLib2`, `fonttool
 ## Build
 
 ```powershell
-# both families + proof sheets into dist/
+# Sans + Mono, the Flat alternative of each, and proof sheets, into dist/
 python -m perfect_font.cli --all --proof
 
 # single variants / overrides
 python -m perfect_font.cli --mono
+python -m perfect_font.cli --flat                         # the alternative drawing
 python -m perfect_font.cli --optical --overshoot 12      # flip the optical seam on
 python -m perfect_font.cli --cap 1000 --stroke 90 --proof
 ```
 
-Outputs: `dist/Cirtemoeg-Sans.otf`, `.ttf`, `Cirtemoeg-Mono.otf`, `.ttf`, and
+Outputs: `dist/Cirtemoeg-Sans.otf`, `.ttf`, `Cirtemoeg-Mono.otf`, `.ttf`, the same for
+`Cirtemoeg-Flat-Sans` and `Cirtemoeg-Flat-Mono` (own families, installable side by side), and
 `*-proof.png` specimen sheets with baseline / x-height / cap / descender guide lines.
 
 ## Architecture
@@ -101,11 +103,13 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 |---|---|
 | 1 | `i l` |
 | 4 | `s` |
-| 5 | `a b c d e g h j k n o p q r u v x y z J` |
-| 6 | `f t B E F L P R S` and every digit's box |
+| 4.5 | `c r` and the tail of `j` |
+| 5 | `a b d e g h k n o p q u v x y z J` |
+| 5.5 | `f t` |
+| 6 | `B E F L P R S` and every digit's box |
 | 7 | `A D H K N T U V X Y Z` |
-| 9 | `m w M` |
-| 10 | `C G O Q` |
+| 9 | `m w C M` |
+| 10 | `G O Q` |
 | 12 | `W` |
 
 - Heights: x-height 5, `t` and the i/j dots 7, capitals and ascenders 10, descenders -5.
@@ -116,9 +120,11 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 - **One letter gap: 1.5 units**, nearest ink to nearest ink, for every Sans pair. Each side
   carries 0.75 and `kerning.py` computes the shift for every pair from the outlines (ink
   within 1 unit of height counts as facing; no pair closes up by more than 3).
-- **One ending:** `c e f g j r t C G` all finish in the end of the `s`: a short flat run, the
-  `s`'s small curl and its slanted cut (`finish()` in `parts.py`). So `e` is `c` plus a bar and
-  `t`'s foot is the bottom of `e`. The cut stops 0.3 units inside the box width (0.55 for `C`).
+- **One ending:** `c e f g j r t C G` all stay on their circle and stop at the same slanted cut
+  as `s` (`finish()` in `parts.py`). So `c` is an incomplete `o`, `e` is `c` plus a bar, and
+  `t`'s foot is the bottom of `e`.
+- **Flat alternative** (`Metrics.flat_endings`): the same letters straighten first, then curl
+  on the small circle of the `s`.
 - `g` and `j` share one tail. On `j` it passes below the previous letter without touching it.
 - **Mono:** 8-unit cell. `C G M O Q W m w % @` have narrower 7-unit Mono drawings, so the
   round ones are stadiums, not circles; `@` is scaled down and therefore lighter.

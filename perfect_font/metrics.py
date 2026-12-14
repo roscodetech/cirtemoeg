@@ -37,6 +37,9 @@ class Metrics:
     overshoot: int = 18          # applied to round/pointed extrema WHEN enabled
     overshoot_enabled: bool = False
 
+    # --- how open curves end (see glyphs/parts.py finish) ---
+    flat_endings: bool = False   # True = the "Flat" alternative: straighten, then curl like s
+
     # --- proportional spacing ---
     side: int = 75           # every glyph, both sides: half the letter gap
 

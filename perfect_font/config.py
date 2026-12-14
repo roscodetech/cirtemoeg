@@ -11,14 +11,17 @@ from perfect_font.metrics import Metrics
 class BuildConfig:
     mono: bool = False
     optical: bool = False
+    flat: bool = False  # the alternative drawing, installed as its own family
     formats: tuple[str, ...] = ("otf", "ttf")
-    family_name: str = "Cirtemoeg"
+    base_name: str = "Cirtemoeg"
     cap_height: int | None = None
     stroke: int | None = None
     overshoot: int | None = None
 
     def metrics(self) -> Metrics:
-        kwargs: dict[str, object] = {"overshoot_enabled": self.optical}
+        kwargs: dict[str, object] = {
+            "overshoot_enabled": self.optical, "flat_endings": self.flat,
+        }
         if self.cap_height is not None:
             kwargs["cap_height"] = self.cap_height
         if self.stroke is not None:
@@ -28,7 +31,11 @@ class BuildConfig:
         return Metrics(**kwargs)
 
     @property
+    def family_name(self) -> str:
+        return f"{self.base_name} Flat" if self.flat else self.base_name
+
+    @property
     def stem(self) -> str:
         style = "Mono" if self.mono else "Sans"
         optic = "-Optical" if self.optical else ""
-        return f"{self.family_name}-{style}{optic}"
+        return f"{self.family_name.replace(' ', '-')}-{style}{optic}"

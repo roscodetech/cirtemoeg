@@ -22,6 +22,12 @@ def test_config_optical_and_mono_naming():
     assert cfg.stem == "Cirtemoeg-Mono-Optical"
 
 
+def test_flat_alternative_is_its_own_family():
+    cfg = BuildConfig(flat=True)
+    assert cfg.metrics().flat_endings
+    assert (cfg.family_name, cfg.stem) == ("Cirtemoeg Flat", "Cirtemoeg-Flat-Sans")
+
+
 def test_config_metric_overrides():
     cfg = BuildConfig(cap_height=800, stroke=100, overshoot=20, optical=True)
     m = cfg.metrics()
@@ -39,3 +45,12 @@ def test_cli_builds_mono_font(tmp_path):
     ttf = tmp_path / "Cirtemoeg-Mono.ttf"
     assert ttf.exists()
     assert TTFont(ttf)["post"].isFixedPitch != 0
+
+
+@pytest.mark.compile
+def test_cli_builds_flat_alternative_beside_the_main_font(tmp_path):
+    for extra in ([], ["--flat"]):
+        assert main([*extra, "--out", str(tmp_path)]) == 0
+    names = {TTFont(tmp_path / f"{stem}.ttf")["name"].getDebugName(1)
+             for stem in ("Cirtemoeg-Sans", "Cirtemoeg-Flat-Sans")}
+    assert names == {"Cirtemoeg Sans", "Cirtemoeg Flat Sans"}  # both can be installed

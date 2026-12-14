@@ -85,15 +85,17 @@ def carc(
 
 def finish(pen, m: Metrics, cx: float, radius: float, edge: float, height: float, *,
            up: bool, left: bool = False) -> None:
-    """The one ending every open curve shares: the end of an s.
+    """The one ending every open curve shares, cut at the same angle as s.
 
     Takes over where a circle of ``radius`` around ``cx`` touches ``edge`` (its lowest point,
-    or its highest when ``up`` is False), runs flat, then curls on the same small circle and
-    cut as an s of ``height``. The curl lies inside the box of the circle it continues.
+    or its highest when ``up`` is False) and simply stays on that circle, so c is an o with a
+    piece missing. With ``flat_endings`` it runs straight, then curls on the small circle of
+    an s of ``height``, inside the same box.
     """
-    r, side = ess_radius(m, height), -1 if left else 1
+    r, side = ess_radius(m, height) if m.flat_endings else radius, -1 if left else 1
     turn, inward = cx + side * (radius - r), 1 if up else -1
-    hbar(pen, m, min(cx, turn), max(cx, turn), edge + inward * m.half_stroke)
+    if turn != cx:
+        hbar(pen, m, min(cx, turn), max(cx, turn), edge + inward * m.half_stroke)
     lowest, tip = (270, 360 - HOOK) if up else (90, HOOK)
     if left:
         tip = 180 - tip if not up else 540 - tip

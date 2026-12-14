@@ -284,3 +284,8 @@ Roscoe: e flicks up instead of reading as a circle with a gap.
 Roscoe: the s ending looks best; it must be the same everywhere, and t's foot = bottom of e.
 - [x] c e f g j r t C G share `finish()`: s's flat run, curl and cut. Replaces the wider cut.
 - [ ] Not changed: J's hook, digits (already cut at the same angle), ? & @.
+
+## True circles as the main font, flat endings as an alternative (2026-12-14)
+Roscoe: the s-style ending is consistent but straightens c; c should be an incomplete o.
+- [x] Main font: every open curve stays on its circle and stops at the s cut.
+- [x] Previous drawing kept as "Cirtemoeg Flat" (Sans and Mono), outlines unchanged.

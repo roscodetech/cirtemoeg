@@ -13,6 +13,7 @@ from perfect_font.metrics import Metrics
 from perfect_font.ufo_builder import build_ufo
 
 M = Metrics()
+FLAT = Metrics(flat_endings=True)
 U = M.unit
 
 WIDTHS = {
@@ -20,8 +21,8 @@ WIDTHS = {
     9: "mwM", 10: "GOQ", 12: "W",
 }
 
-# Letters that stop at the shared ending, by the box of the circle they continue.
-OPEN_WIDTHS = {5: "crj", 6: "ft", 10: "C"}
+# Letters that stop at the shared ending: 1/5 of the radius short of the full circle.
+OPEN_WIDTHS = {4.5: "crj", 5.5: "ft", 9: "C"}
 
 
 def outline(char: str, turn: str = "") -> pathops.Path:
@@ -52,11 +53,28 @@ def test_width_is_on_the_grid(units, char):
 
 
 @pytest.mark.parametrize("units,char", [(w, c) for w, cs in OPEN_WIDTHS.items() for c in cs])
-def test_open_letters_stop_just_inside_a_whole_number_of_units(units, char):
-    """The curl turns on the box's edge; its slanted cut stops 1/5 of its radius short."""
+def test_open_letters_end_on_whole_or_half_units(units, char):
     x0, _, x1, _ = outline(char).bounds
-    curl = ess_radius(M, M.cap_height if char.isupper() else M.x_height)
-    assert x1 - x0 == pytest.approx(units * U - curl / 5, abs=0.6)
+    assert x1 - x0 == pytest.approx(units * U, abs=0.6)
+
+
+@pytest.mark.parametrize("open_,closed", [("c", "o"), ("C", "O")])
+def test_c_is_an_incomplete_o(open_, closed):
+    """Nothing straightened: every bit of c lies on o's ring, and only the mouth is missing."""
+    extra = pathops.op(outline(open_), outline(closed), pathops.PathOp.DIFFERENCE, fix_winding=True)
+    assert abs(extra.area) < 0.002 * abs(outline(closed).area)
+
+
+def test_e_is_c_with_a_bar():
+    """Below the bar e and c are the same shape."""
+    def below_bar(char: str) -> pathops.Path:
+        band = pathops.Path()
+        pen = band.getPen()
+        pen.moveTo((0, 0)); pen.lineTo((5 * U, 0))
+        pen.lineTo((5 * U, 1.9 * U)); pen.lineTo((0, 1.9 * U)); pen.closePath()
+        return pathops.op(outline(char), band, pathops.PathOp.INTERSECTION, fix_winding=True)
+
+    assert same_shape(below_bar("e"), below_bar("c"))
 
 
 def test_default_stroke_is_one_unit():
@@ -140,15 +158,15 @@ def test_tail_is_t_foot_mirrored(char):
 
 
 @pytest.mark.parametrize("char", "cetrfgjCG")
-def test_every_open_curve_finishes_in_the_end_of_s(char):
-    """One ending for the whole font: the same curl and cut as the s (or S)."""
+def test_flat_alternative_finishes_every_open_curve_like_s(char):
+    """The Flat font has one ending throughout: the same curl and cut as the s (or S)."""
     size = M.cap_height if char.isupper() else M.x_height
     r = ess_radius(M, size)
 
     def ending(letter: str, *, right: bool, top: bool, edge: float, side: float) -> pathops.Path:
         """The curl beyond its turning point, moved so that point is the origin."""
         path, out, window, rec = pathops.Path(), pathops.Path(), pathops.Path(), RecordingPen()
-        REGISTRY[letter].recipe(path.getPen(), M)
+        REGISTRY[letter].recipe(path.getPen(), FLAT)
         path.simplify(fix_winding=True)
         path.draw(rec)
         pen = out.getPen()
