@@ -48,14 +48,6 @@ def test_alphabet_order_has_no_exceptions(sans, profiles):
             assert gap == pytest.approx(M.gap, abs=1), a + b
 
 
-def test_j_tail_never_runs_under_the_letter_before_it(sans, profiles):
-    for a in LETTERS:
-        a_ink = max(profiles[a].right.values())
-        j_tail = profiles[a].width + min(profiles["j"].left.values()) + _shift(sans, a, "j")
-        if a not in "FLPTVWYfr":  # these deliberately overhang or tuck
-            assert j_tail >= a_ink - 1, a
-
-
 def test_mono_has_no_kerning():
     assert not build_ufo(ALL_GLYPHS, M, mono=True).kerning
 

@@ -269,7 +269,8 @@ Supersedes the eighths grid above and the June choice of stemless n/u.
 Roscoe: gaps differ (A B vs C D) and j's tail runs under i.
 - [x] Sans: 1.5 units nearest ink to nearest ink for every letter pair, computed in kerning.py;
       replaces the four sidebearing classes and the hand-picked pairs.
-- [x] g and j share one quarter-circle tail, so j's stops at the previous letter's edge.
+- [x] g and j share one tail: t's foot mirrored (Roscoe: quarter circle too short, half
+      circle too long). On j it passes below the previous letter.
 - [x] .ttf kerning was 1/4 strength (not scaled with the 4x grid): fixed, plus a kern table.
 - [x] Proof sheets now draw kerning (Pillow was dropping it).
 - [ ] Mono: bars on I i l j, waiting on Roscoe.

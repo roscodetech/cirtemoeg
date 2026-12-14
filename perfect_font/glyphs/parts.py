@@ -86,15 +86,14 @@ def carc(
 
 
 def stem_with_tail(pen, m: Metrics, stem_x: float, radius: float, top: float) -> None:
-    """A descender stem whose foot curls left through a quarter circle.
+    """A descender stem whose foot curls left and opens on the 3-4-5 cut.
 
-    Shared by g and j, so their tails are identical. The curl rests on the descender line
-    and reaches 1.5 units left of the stem, exactly one letter gap, so j's tail stops at
-    the edge of the letter before it instead of running underneath.
+    Shared by g and j, so their tails are identical. The curl is t's foot mirrored: the
+    same circle and the same cut as c, e and t, 4 units wide, resting on the descender line.
     """
     ctr_y = m.descender + radius + m.half_stroke
     vstem(pen, m, stem_x, ctr_y, top)
-    carc(pen, m, stem_x - radius, ctr_y, radius, 0, -90, cap0=True)
+    carc(pen, m, stem_x - radius, ctr_y, radius, 0, OPEN - 180, cap0=True)
 
 
 def half_right(pen, m: Metrics, cx: float, cy: float, r: float) -> None:

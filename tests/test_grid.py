@@ -15,7 +15,7 @@ M = Metrics()
 U = M.unit
 
 WIDTHS = {
-    1: "il", 2.5: "j", 4: "crs", 5: "abdeghknopquvxyzftJ", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
+    1: "il", 4: "crsj", 5: "abdeghknopquvxyzftJ", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
     8: "C", 9: "mwM", 10: "GOQ", 12: "W",
 }
 
@@ -105,3 +105,23 @@ def test_no_mono_glyph_leaves_its_cell():
         box = glyph.getBounds(font)
         if box is not None:
             assert box.xMin >= U / 2 - 1 and box.xMax <= glyph.width - U / 2 + 1, glyph.name
+
+
+@pytest.mark.parametrize("char", "gj")
+def test_tail_is_t_foot_mirrored(char):
+    """Below the baseline, g and j carry exactly the foot of t, turned left."""
+    def curl(letter: str, base: float, mirror: bool) -> pathops.Path:
+        path, out, band = pathops.Path(), pathops.Path(), pathops.Path()
+        REGISTRY[letter].recipe(path.getPen(), M)
+        path.simplify(fix_winding=True)
+        right = path.bounds[2] if mirror else U  # outer edge of the stem
+        rec, pen = RecordingPen(), out.getPen()
+        path.draw(rec)
+        for op, args in rec.value:
+            getattr(pen, op)(*[((right - x if mirror else x - right), y - base) for x, y in args])
+        box = band.getPen()
+        box.moveTo((0, 0)); box.lineTo((9 * U, 0))
+        box.lineTo((9 * U, 2.5 * U)); box.lineTo((0, 2.5 * U)); box.closePath()
+        return pathops.op(out, band, pathops.PathOp.INTERSECTION, fix_winding=True)
+
+    assert same_shape(curl(char, M.descender, True), curl("t", 0, False))
