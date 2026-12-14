@@ -18,7 +18,7 @@ STEMLESS = Metrics(stem_corners=False)
 U = M.unit
 
 WIDTHS = {
-    1: "il", 4: "s", 5: "abdeghknopquvxyz", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
+    1: "il", 3.5: "s", 5: "abdeghknopquvxyz", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
     9: "mwM", 10: "GOQ", 12: "W",
 }
 
@@ -76,6 +76,14 @@ def test_e_is_c_with_a_bar():
         return pathops.op(outline(char), band, pathops.PathOp.INTERSECTION, fix_winding=True)
 
     assert same_shape(below_bar("e"), below_bar("c"))
+
+
+@pytest.mark.parametrize("char", "sSBPR")
+def test_stacked_circles_get_half_a_unit_of_flat(char):
+    """Letters made of two stacked circles are one circle plus half a unit wide, all alike."""
+    height = M.x_height if char == "s" else M.cap_height
+    x0, _, x1, _ = outline(char).bounds
+    assert x1 - x0 == pytest.approx(2 * ess_radius(M, height) + U / 2, abs=0.6)
 
 
 def test_default_stroke_is_one_unit():

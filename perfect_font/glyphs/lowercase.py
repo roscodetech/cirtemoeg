@@ -15,6 +15,7 @@ from perfect_font.glyphs.parts import (
     half_top,
     hbar,
     ring,
+    stacked_width,
     stem_with_tail,
     vstem,
 )
@@ -166,7 +167,7 @@ def r(pen, m: Metrics) -> None:
 
 
 def s(pen, m: Metrics) -> None:
-    ess(pen, m, 4 * m.unit, m.x_height)
+    ess(pen, m, stacked_width(m, m.x_height), m.x_height)
 
 
 def t(pen, m: Metrics) -> None:

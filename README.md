@@ -103,7 +103,7 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 | Units wide | Letters |
 |---|---|
 | 1 | `i l` |
-| 4 | `s` |
+| 3.5 | `s` |
 | 4.5 | `c r J` and the tail of `j` |
 | 5 | `a b d e g h k n o p q u v x y z` |
 | 5.5 | `f t` |
@@ -117,6 +117,8 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 - `e` is five equal bands: stroke, gap, stroke, gap, stroke.
 - Where a curve meets a full-height stem (`a b d g h m n p q r u`) the step beside it is
   exactly 1/10 of x-height. `b d p q` are one shape turned, and so are `n u`.
+- Letters made of two stacked circles (`s S B P R`) are one of those circles plus half a unit
+  of flat wide: `stacked_width()` in `parts.py`.
 - **Cirtemoeg Stemless** is the alternative without those steps (`Metrics.stem_corners`):
   the stems of `a b d g m n p q r u` stop inside the curve. `a` keeps its foot, or it would
   be an `o`. Every other glyph is the same as the main font.

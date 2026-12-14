@@ -160,6 +160,12 @@ def ess_radius(m: Metrics, height: float) -> float:
     return (height + m.stroke) / 4
 
 
+def stacked_width(m: Metrics, height: float) -> float:
+    """Width of every letter made of two stacked circles (s S B P R): one circle, plus half
+    a unit of flat because such small circles look too narrow beside a full-height one."""
+    return 2 * ess_radius(m, height) + m.unit / 2
+
+
 def ess(pen, m: Metrics, width: float, height: float) -> None:
     """S of two equal bowls; straight runs between the quarter-circles take up any width
     beyond the natural one. Exactly symmetric under a 180-degree turn."""

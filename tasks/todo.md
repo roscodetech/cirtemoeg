@@ -309,3 +309,7 @@ Roscoe: the top of r should match the top of s, without the corner sticking out.
       stem"); the rounded r is Stemless only.
 - [x] Every other letter in Main, Upright and Flat unchanged. Only the slanted cut is built Stemless; the
       upright and flat ones are available with --stemless --ending.
+
+## s follows the same rule as S B P R (2026-12-14)
+Roscoe: s looks like the odd one out; half a unit of flat looks best, but not as an exception.
+- [x] s is 3.5 wide, was 4. `stacked_width()`: one small circle plus half a unit, for s S B P R.

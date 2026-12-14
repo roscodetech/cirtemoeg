@@ -17,6 +17,7 @@ from perfect_font.glyphs.parts import (
     half_right,
     hbar,
     ring,
+    stacked_width,
     vstem,
     waist_bowl,
 )
@@ -40,8 +41,9 @@ def A(pen, m: Metrics) -> None:
 
 def B(pen, m: Metrics) -> None:
     vstem(pen, m, m.half_stroke, 0, m.cap_height)
-    waist_bowl(pen, m, 6 * m.unit, top=True)
-    waist_bowl(pen, m, 6 * m.unit, top=False)
+    width = stacked_width(m, m.cap_height)
+    waist_bowl(pen, m, width, top=True)
+    waist_bowl(pen, m, width, top=False)
 
 
 def C(pen, m: Metrics) -> None:
@@ -138,7 +140,7 @@ def O(pen, m: Metrics) -> None:
 
 def P(pen, m: Metrics) -> None:
     vstem(pen, m, m.half_stroke, 0, m.cap_height)
-    waist_bowl(pen, m, 6 * m.unit, top=True)
+    waist_bowl(pen, m, stacked_width(m, m.cap_height), top=True)
 
 
 def _tail(pen, m: Metrics, r: float) -> None:
@@ -156,14 +158,14 @@ def Q(pen, m: Metrics) -> None:
 def R(pen, m: Metrics) -> None:
     P(pen, m)
     # leg springs from inside the waist bar, where its flat top never shows
-    w, mid = 6 * m.unit, m.cap_height / 2
+    w, mid = stacked_width(m, m.cap_height), m.cap_height / 2
     start = w - (m.cap_height + m.stroke) / 4
     h = slant_width(m.stroke, w - start, mid)
     draw_polygon(pen, [(start - h, mid), (start, mid), (w, 0), (w - h, 0)])
 
 
 def S(pen, m: Metrics) -> None:
-    ess(pen, m, 6 * m.unit, m.cap_height)
+    ess(pen, m, stacked_width(m, m.cap_height), m.cap_height)
 
 
 def T(pen, m: Metrics) -> None:
