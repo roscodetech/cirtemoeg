@@ -13,10 +13,8 @@ from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_diag, draw_disc, draw_ring, draw_ring_arc, draw_stroke
 
 
-# Every opening and hook is cut on the 3-4-5 triangle, so stroke ends land on whole or half
-# units: c, r, f and t stop at cos = 3/5, the flatter ones of e, S, 3, 5, 6 and 9 at sin = 3/5.
-OPEN = math.degrees(math.acos(0.6))
-HOOK = 90 - OPEN
+# Every open curve is cut at one angle, from the 3-4-5 triangle (sin = 3/5).
+HOOK = math.degrees(math.asin(0.6))
 
 
 def diag(pen, m: Metrics, p0, p1) -> None:
@@ -85,15 +83,32 @@ def carc(
     return p0, p1
 
 
-def stem_with_tail(pen, m: Metrics, stem_x: float, radius: float, top: float) -> None:
-    """A descender stem whose foot curls left and opens on the 3-4-5 cut.
+def finish(pen, m: Metrics, cx: float, radius: float, edge: float, height: float, *,
+           up: bool, left: bool = False) -> None:
+    """The one ending every open curve shares: the end of an s.
 
-    Shared by g and j, so their tails are identical. The curl is t's foot mirrored: the
-    same circle and the same cut as c and t, 4 units wide, resting on the descender line.
+    Takes over where a circle of ``radius`` around ``cx`` touches ``edge`` (its lowest point,
+    or its highest when ``up`` is False), runs flat, then curls on the same small circle and
+    cut as an s of ``height``. The curl lies inside the box of the circle it continues.
+    """
+    r, side = ess_radius(m, height), -1 if left else 1
+    turn, inward = cx + side * (radius - r), 1 if up else -1
+    hbar(pen, m, min(cx, turn), max(cx, turn), edge + inward * m.half_stroke)
+    lowest, tip = (270, 360 - HOOK) if up else (90, HOOK)
+    if left:
+        tip = 180 - tip if not up else 540 - tip
+    arc(pen, m, turn, edge + inward * r, r, min(lowest, tip), max(lowest, tip))
+
+
+def stem_with_tail(pen, m: Metrics, stem_x: float, radius: float, top: float) -> None:
+    """A descender stem whose foot is the bottom of e mirrored. Shared by g and j, so their
+    tails are identical; the curl rests on the descender line.
     """
     ctr_y = m.descender + radius + m.half_stroke
     vstem(pen, m, stem_x, ctr_y, top)
-    carc(pen, m, stem_x - radius, ctr_y, radius, 0, OPEN - 180, cap0=True)
+    carc(pen, m, stem_x - radius, ctr_y, radius, 0, -90, cap0=True)
+    finish(pen, m, stem_x - radius, radius + m.half_stroke, m.descender, m.x_height,
+           up=True, left=True)
 
 
 def half_right(pen, m: Metrics, cx: float, cy: float, r: float) -> None:

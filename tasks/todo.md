@@ -279,3 +279,8 @@ Roscoe: gaps differ (A B vs C D) and j's tail runs under i.
 Roscoe: e flicks up instead of reading as a circle with a gap.
 - [x] Round like o, finishing in the end of s mirrored (Roscoe: e and s need to match).
       Tried and dropped: flat cuts, and a plain circle with the s cut.
+
+## One ending for every open curve (2026-12-14)
+Roscoe: the s ending looks best; it must be the same everywhere, and t's foot = bottom of e.
+- [x] c e f g j r t C G share `finish()`: s's flat run, curl and cut. Replaces the wider cut.
+- [ ] Not changed: J's hook, digits (already cut at the same angle), ? & @.

@@ -100,26 +100,26 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 | Units wide | Letters |
 |---|---|
 | 1 | `i l` |
-| 4 | `c r s` |
-| 5 | `a b d e f g h j k n o p q t u v x y z J` |
-| 6 | `B E F L P R S` and every digit's box |
+| 4 | `s` |
+| 5 | `a b c d e g h j k n o p q r u v x y z J` |
+| 6 | `f t B E F L P R S` and every digit's box |
 | 7 | `A D H K N T U V X Y Z` |
-| 8 | `C` |
 | 9 | `m w M` |
-| 10 | `G O Q` |
+| 10 | `C G O Q` |
 | 12 | `W` |
 
 - Heights: x-height 5, `t` and the i/j dots 7, capitals and ascenders 10, descenders -5.
-- `e` is five equal bands: stroke, gap, stroke, gap, stroke. It is `o`'s circle with a
-  bar, finishing in the end of `s` mirrored.
+- `e` is five equal bands: stroke, gap, stroke, gap, stroke.
 - Where a curve meets a full-height stem (`a b d g h m n p q r u`) the step beside it is
   exactly 1/10 of x-height. `b d p q` are one shape turned, and so are `n u`.
-- Openings are cut on the 3-4-5 triangle, so stroke ends land on whole or half units.
+- Every opening is cut at the same angle, taken from the 3-4-5 triangle.
 - **One letter gap: 1.5 units**, nearest ink to nearest ink, for every Sans pair. Each side
   carries 0.75 and `kerning.py` computes the shift for every pair from the outlines (ink
   within 1 unit of height counts as facing; no pair closes up by more than 3).
-- `g` and `j` share one tail: `t`'s foot mirrored, 4 units wide like `c` and `r`. On `j` it
-  passes below the previous letter without touching it.
+- **One ending:** `c e f g j r t C G` all finish in the end of the `s`: a short flat run, the
+  `s`'s small curl and its slanted cut (`finish()` in `parts.py`). So `e` is `c` plus a bar and
+  `t`'s foot is the bottom of `e`. The cut stops 0.3 units inside the box width (0.55 for `C`).
+- `g` and `j` share one tail. On `j` it passes below the previous letter without touching it.
 - **Mono:** 8-unit cell. `C G M O Q W m w % @` have narrower 7-unit Mono drawings, so the
   round ones are stadiums, not circles; `@` is scaled down and therefore lighter.
 

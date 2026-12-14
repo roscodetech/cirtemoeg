@@ -12,3 +12,7 @@ for lowercase curves. Never tune a letter with its own one-off ratio.
 ## A fix to one letter applies to every letter sharing that part
 **Correction (2026-12-14):** I shortened j's tail and left g's long, and weakened the test that required them to match. Roscoe asked why they differ.
 **Rule:** When changing a shared part (tail, hook, stem step), change it in every letter that has it. If a consistency test fails, that is the warning: do not rewrite the test.
+
+## A new detail is a font-wide rule, not a one-letter fix
+**Correction (2026-12-14):** e got the s ending while c, t, f, r, g, j kept another cut. Roscoe: "it needs to be consistent throughout".
+**Rule:** Before showing a new ending, join or cut on one letter, list every letter with the same feature and show them all with it. Put the shape in one shared function.

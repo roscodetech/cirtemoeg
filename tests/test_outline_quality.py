@@ -74,7 +74,8 @@ def test_quotes_hang_from_cap(name, m):
 
 @pytest.mark.parametrize("name", ["C", "G", "O", "c", "e", "o"])
 def test_round_glyphs_stay_inside_their_circle(name, m):
-    """Crossbars of e and G must not poke past the circle's right-hand edge."""
+    """Crossbars of e and G must not poke past the circle's right-hand edge. Open letters
+    leave the circle only for their shared ending, which must stay inside the circle's box."""
     d = m.cap_height if name.isupper() else m.x_height
     r = d / 2
     rec = RecordingPen()
@@ -82,8 +83,9 @@ def test_round_glyphs_stay_inside_their_circle(name, m):
     for op, args in rec.value:
         if args:
             px, py = args[-1]
-            if name == "e" and px > r and py < r - m.half_stroke - TOL:
-                continue  # below its bar, e finishes in the end of s (see test_grid.py)
+            if name in "cCeG" and px > r and abs(py - r) > m.half_stroke + TOL:
+                assert px <= d + TOL and -TOL <= py <= d + TOL
+                continue
             assert math.hypot(px - r, py - r) <= r + TOL, f"{name} pokes out at {args[-1]}"
 
 

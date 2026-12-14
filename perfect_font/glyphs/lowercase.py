@@ -7,12 +7,10 @@ import math
 from perfect_font.glyphs.base import MONO_WIDTH, GlyphDef
 from perfect_font.glyphs.joins import arm, corner_diag, zed
 from perfect_font.glyphs.parts import (
-    HOOK,
-    OPEN,
     arc,
     band_radius,
     ess,
-    ess_radius,
+    finish,
     half_bottom,
     half_top,
     hbar,
@@ -54,7 +52,9 @@ def b(pen, m: Metrics) -> None:
 
 def c(pen, m: Metrics) -> None:
     r = m.x_height / 2
-    arc(pen, m, r, r, r, OPEN, 360 - OPEN)
+    arc(pen, m, r, r, r, 90, 270)
+    finish(pen, m, r, r, m.x_height, m.x_height, up=False)
+    finish(pen, m, r, r, 0, m.x_height, up=True)
 
 
 def d(pen, m: Metrics) -> None:
@@ -64,21 +64,18 @@ def d(pen, m: Metrics) -> None:
 
 def e(pen, m: Metrics) -> None:
     r, hs = m.x_height / 2, m.half_stroke
-    # o's circle from the crossbar round to the bottom, then the end of s mirrored: the
-    # same small curve and the same cut, so the two letters finish alike.
+    # o's circle from the crossbar round to the bottom, then the shared ending
     a_start = -math.degrees(math.asin(hs / r))  # where the bar's lower edge meets the circle
     arc(pen, m, r, r, r, a_start, 270)
     hbar(pen, m, hs, r + math.sqrt(r * r - hs * hs), r)
-    end_r = ess_radius(m, m.x_height)
-    end_x = m.x_height - end_r
-    hbar(pen, m, r, end_x, hs)
-    arc(pen, m, end_x, end_r, end_r, 270, 360 - HOOK)
+    finish(pen, m, r, r, 0, m.x_height, up=True)
 
 
 def f(pen, m: Metrics) -> None:
     u, r = m.unit, m.x_height / 2
     vstem(pen, m, u + m.half_stroke, 0, m.ascender - r)
-    arc(pen, m, u + r, m.ascender - r, r, 180, OPEN)      # same shoulder as r
+    arc(pen, m, u + r, m.ascender - r, r, 90, 180)        # same shoulder as r
+    finish(pen, m, u + r, r, m.ascender, m.x_height, up=False)
     _crossbar(pen, m)
 
 
@@ -155,7 +152,8 @@ def q(pen, m: Metrics) -> None:
 def r(pen, m: Metrics) -> None:
     r = m.x_height / 2
     vstem(pen, m, m.half_stroke, 0, m.x_height)
-    arc(pen, m, r, r, r, 180, OPEN)  # n's arch, cut short: exactly 4 units wide
+    arc(pen, m, r, r, r, 90, 180)
+    finish(pen, m, r, r, m.x_height, m.x_height, up=False)
 
 
 def s(pen, m: Metrics) -> None:
@@ -163,10 +161,11 @@ def s(pen, m: Metrics) -> None:
 
 
 def t(pen, m: Metrics) -> None:
-    # f upside down, on a stem 2 units taller than x-height
+    # the bottom of e, on a stem 2 units taller than x-height; f is the same turned over
     u, r = m.unit, m.x_height / 2
     vstem(pen, m, u + m.half_stroke, r, m.x_height + 2 * u)
-    arc(pen, m, u + r, r, r, 180, 360 - OPEN)
+    arc(pen, m, u + r, r, r, 180, 270)
+    finish(pen, m, u + r, r, 0, m.x_height, up=True)
     _crossbar(pen, m)
 
 

@@ -8,11 +8,11 @@ from perfect_font import geometry as g
 from perfect_font.glyphs.base import MONO_WIDTH, GlyphDef
 from perfect_font.glyphs.joins import arm, corner_diag, slant_width, zed
 from perfect_font.glyphs.parts import (
-    OPEN,
     arc,
     arc_pt,
     band_radius,
     ess,
+    finish,
     half_bottom,
     half_right,
     hbar,
@@ -23,10 +23,6 @@ from perfect_font.glyphs.parts import (
 from perfect_font.glyphs.strokes import double_vee, draw_chevron
 from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_polygon, draw_stadium_ring, draw_stroke
-
-
-def _C_arc(pen, m: Metrics, r: float) -> None:
-    arc(pen, m, r, r, r, OPEN, 360 - OPEN)
 
 
 def A(pen, m: Metrics) -> None:
@@ -49,7 +45,10 @@ def B(pen, m: Metrics) -> None:
 
 
 def C(pen, m: Metrics) -> None:
-    _C_arc(pen, m, m.cap_height / 2)
+    cap, r = m.cap_height, m.cap_height / 2
+    arc(pen, m, r, r, r, 90, 270)
+    finish(pen, m, r, r, cap, cap, up=False)
+    finish(pen, m, r, r, 0, cap, up=True)
 
 
 def D(pen, m: Metrics) -> None:
@@ -76,7 +75,8 @@ def F(pen, m: Metrics) -> None:
 def G(pen, m: Metrics) -> None:
     r = m.cap_height / 2
     # C's circle carried round to 3 o'clock, where its flat end is the bar's top edge.
-    arc(pen, m, r, r, r, OPEN, 360)
+    arc(pen, m, r, r, r, 90, 360)
+    finish(pen, m, r, r, m.cap_height, m.cap_height, up=False)
     hbar(pen, m, r, 2 * r - m.half_stroke, r - m.half_stroke)
 
 
@@ -221,16 +221,24 @@ def _mono_O(pen, m: Metrics) -> None:
     draw_stadium_ring(pen, r, m.cap_height / 2, r, m.cap_height / 2 - r, m.stroke)
 
 
-def _mono_C(pen, m: Metrics, end: float = 360 - OPEN) -> None:
+def _mono_C_top(pen, m: Metrics) -> None:
     r, cap = MONO_WIDTH * m.unit / 2, m.cap_height
-    arc(pen, m, r, cap - r, r, OPEN, 180)
+    finish(pen, m, r, r, cap, cap, up=False)
+    arc(pen, m, r, cap - r, r, 90, 180)
     vstem(pen, m, m.half_stroke, r, cap - r)
-    arc(pen, m, r, r, r, 180, end)
+
+
+def _mono_C(pen, m: Metrics) -> None:
+    r = MONO_WIDTH * m.unit / 2
+    _mono_C_top(pen, m)
+    arc(pen, m, r, r, r, 180, 270)
+    finish(pen, m, r, r, 0, m.cap_height, up=True)
 
 
 def _mono_G(pen, m: Metrics) -> None:
     r, hs, mid = MONO_WIDTH * m.unit / 2, m.half_stroke, m.cap_height / 2
-    _mono_C(pen, m, 360)
+    _mono_C_top(pen, m)
+    arc(pen, m, r, r, r, 180, 360)
     vstem(pen, m, 2 * r - hs, r, mid)
     hbar(pen, m, r, 2 * r, mid - hs)
 

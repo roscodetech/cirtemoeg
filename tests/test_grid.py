@@ -8,6 +8,7 @@ from fontTools.pens.recordingPen import RecordingPen
 
 from perfect_font.glyphs import REGISTRY
 from perfect_font.glyphs.digits import DIGITS
+from perfect_font.glyphs.parts import ess_radius
 from perfect_font.metrics import Metrics
 from perfect_font.ufo_builder import build_ufo
 
@@ -15,9 +16,12 @@ M = Metrics()
 U = M.unit
 
 WIDTHS = {
-    1: "il", 4: "crsj", 5: "abdeghknopquvxyzftJ", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
-    8: "C", 9: "mwM", 10: "GOQ", 12: "W",
+    1: "il", 4: "s", 5: "abdeghknopquvxyzJ", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
+    9: "mwM", 10: "GOQ", 12: "W",
 }
+
+# Letters that stop at the shared ending, by the box of the circle they continue.
+OPEN_WIDTHS = {5: "crj", 6: "ft", 10: "C"}
 
 
 def outline(char: str, turn: str = "") -> pathops.Path:
@@ -45,6 +49,14 @@ def same_shape(a: pathops.Path, b: pathops.Path) -> bool:
 def test_width_is_on_the_grid(units, char):
     x0, _, x1, _ = outline(char).bounds
     assert x1 - x0 == pytest.approx(units * U, abs=0.6)
+
+
+@pytest.mark.parametrize("units,char", [(w, c) for w, cs in OPEN_WIDTHS.items() for c in cs])
+def test_open_letters_stop_just_inside_a_whole_number_of_units(units, char):
+    """The curl turns on the box's edge; its slanted cut stops 1/5 of its radius short."""
+    x0, _, x1, _ = outline(char).bounds
+    curl = ess_radius(M, M.cap_height if char.isupper() else M.x_height)
+    assert x1 - x0 == pytest.approx(units * U - curl / 5, abs=0.6)
 
 
 def test_default_stroke_is_one_unit():
@@ -127,19 +139,30 @@ def test_tail_is_t_foot_mirrored(char):
     assert same_shape(curl(char, M.descender, True), curl("t", 0, False))
 
 
-def test_e_finishes_in_the_end_of_s_mirrored():
-    """Bottom right of e is the bottom left of s, flipped: same curve, same cut."""
-    def corner(char: str, mirror: bool) -> pathops.Path:
-        path, rec, out, window = (pathops.Path(), RecordingPen(), pathops.Path(), pathops.Path())
-        REGISTRY[char].recipe(path.getPen(), M)
+@pytest.mark.parametrize("char", "cetrfgjCG")
+def test_every_open_curve_finishes_in_the_end_of_s(char):
+    """One ending for the whole font: the same curl and cut as the s (or S)."""
+    size = M.cap_height if char.isupper() else M.x_height
+    r = ess_radius(M, size)
+
+    def ending(letter: str, *, right: bool, top: bool, edge: float, side: float) -> pathops.Path:
+        """The curl beyond its turning point, moved so that point is the origin."""
+        path, out, window, rec = pathops.Path(), pathops.Path(), pathops.Path(), RecordingPen()
+        REGISTRY[letter].recipe(path.getPen(), M)
         path.simplify(fix_winding=True)
         path.draw(rec)
         pen = out.getPen()
         for op, args in rec.value:
-            getattr(pen, op)(*[(M.x_height - x if mirror else x, y) for x, y in args])
+            getattr(pen, op)(*[((x - side + r) if right else (side + r - x),
+                                (edge - y) if top else (y - edge)) for x, y in args])
         box = window.getPen()
-        box.moveTo((0, 0)); box.lineTo((2 * U, 0))
-        box.lineTo((2 * U, 1.5 * U)); box.lineTo((0, 1.5 * U)); box.closePath()
+        box.moveTo((0, 0)); box.lineTo((r, 0))
+        box.lineTo((r, 0.7 * r)); box.lineTo((0, 0.7 * r)); box.closePath()
         return pathops.op(out, window, pathops.PathOp.INTERSECTION, fix_winding=True)
 
-    assert same_shape(corner("e", True), corner("s", False))
+    wanted = ending("S" if char.isupper() else "s", right=False, top=False, edge=0, side=0)
+    side = {"t": 6 * U, "f": 6 * U, "g": 0, "j": 0}.get(char, size)
+    top = char in "rfG"
+    edge = {"f": M.ascender, "g": M.descender, "j": M.descender}.get(char, size if top else 0)
+    got = ending(char, right=char not in "gj", top=top, edge=edge, side=side)
+    assert same_shape(got, wanted)
