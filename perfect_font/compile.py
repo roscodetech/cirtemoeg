@@ -26,6 +26,7 @@ _SCALED_INFO = (
     "unitsPerEm", "ascender", "descender", "capHeight", "xHeight",
     "openTypeOS2TypoAscender", "openTypeOS2TypoDescender", "openTypeOS2TypoLineGap",
     "openTypeHheaAscender", "openTypeHheaDescender",
+    "openTypeOS2WinAscent", "openTypeOS2WinDescent",
 )
 
 
@@ -47,12 +48,14 @@ def _on_finer_grid(font: ufoLib2.Font, scale: int) -> ufoLib2.Font:
 
 
 def _add_legacy_kerning(tt: TTFont, font: ufoLib2.Font) -> None:
-    """Repeat the GPOS kerning in a ``kern`` table, for software that only reads that."""
+    """Repeat the plain alphabet's kerning in a ``kern`` table, for software that only reads
+    that. The table cannot hold groups, or anywhere near every accented pair."""
     if not font.kerning:
         return
     table = KernTable_format_0()
     table.coverage = 1  # horizontal
-    table.kernTable = {pair: round(value) for pair, value in font.kerning.items()}
+    table.kernTable = {pair: round(value) for pair, value in font.kerning.items()
+                       if not pair[0].startswith("public.")}
     tt["kern"] = newTable("kern")
     tt["kern"].version = 0
     tt["kern"].kernTables = [table]

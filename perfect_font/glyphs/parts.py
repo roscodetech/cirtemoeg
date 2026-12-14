@@ -166,6 +166,11 @@ def stacked_width(m: Metrics, height: float) -> float:
     return 2 * ess_radius(m, height) + m.unit / 2
 
 
+def open_bowl_flat(m: Metrics, r: float) -> float:
+    """Straight run at the turn of 3 and ? that brings them from 4.95 to exactly 5 units wide."""
+    return max(0.0, 5 * m.unit - r * (1 + math.cos(math.radians(HOOK))))
+
+
 def ess(pen, m: Metrics, width: float, height: float) -> None:
     """S of two equal bowls; straight runs between the quarter-circles take up any width
     beyond the natural one. Exactly symmetric under a 180-degree turn."""

@@ -80,27 +80,61 @@ def profile(glyph, metrics: Metrics) -> Profile:
     return Profile(pen.left, pen.right, glyph.width)
 
 
+def _reach(edge: Mapping[int, float]) -> dict[int, float]:
+    """The furthest right-hand ink facing each row, counting rows within REACH_UNITS."""
+    reach = REACH_UNITS * ROWS_PER_UNIT
+    out: dict[int, float] = {}
+    for row, x in edge.items():
+        for other in range(row - reach, row + reach + 1):
+            out[other] = max(out.get(other, x), x)
+    return out
+
+
+def _gap(facing: Mapping[int, float], width: float, left: Mapping[int, float]) -> float | None:
+    return min((width - facing[row] + x for row, x in left.items() if row in facing),
+               default=None)
+
+
 def nearest_gap(a: Profile, b: Profile) -> float | None:
     """Horizontal distance from a's ink to b's where they face each other; None if never."""
-    reach = REACH_UNITS * ROWS_PER_UNIT
-    gaps = [
-        a.width - x + b.left[other]
-        for row, x in a.right.items()
-        for other in range(row - reach, row + reach + 1)
-        if other in b.left
-    ]
-    return min(gaps, default=None)
+    return _gap(_reach(a.right), a.width, b.left)
 
 
-def kern_pairs(font, names: Iterable[str], metrics: Metrics) -> dict[tuple[str, str], int]:
+Pairs = dict[tuple[str, str], int]
+
+
+def kern_pairs(font, names: Iterable[str], metrics: Metrics) -> Pairs:
     """The shift that gives each pair of ``names`` the same gap. Zero shifts are left out."""
     profiles = {name: profile(font[name], metrics) for name in names}
     limit = -MAX_TUCK_UNITS * metrics.unit
-    pairs: dict[tuple[str, str], int] = {}
+    pairs: Pairs = {}
     for left, a in profiles.items():
+        facing = _reach(a.right)
         for right, b in profiles.items():
-            gap = nearest_gap(a, b)
+            gap = _gap(facing, a.width, b.left)
             shift = 0 if gap is None else round(max(metrics.gap - gap, limit))
             if shift:
                 pairs[left, right] = shift
     return pairs
+
+
+def kern_classes(pairs: Pairs, names: list[str]) -> tuple[dict[str, list[str]], Pairs]:
+    """The same kerning, with letters that behave alike (e and most accented e's) grouped.
+
+    Returns (groups, pairs between groups). Nothing is approximated: letters share a group
+    only when every one of their shifts is identical.
+    """
+    groups: dict[str, list[str]] = {}
+    labels: list[dict[str, str]] = []  # per side: first letter of a group -> its label
+    for side in (0, 1):
+        by_shifts: dict[tuple[int, ...], list[str]] = {}
+        for name in names:
+            key = tuple(pairs.get((name, o) if side == 0 else (o, name), 0) for o in names)
+            by_shifts.setdefault(key, []).append(name)
+        first = {group[0]: f"public.kern{side + 1}.{group[0]}" for group in by_shifts.values()}
+        groups.update({first[group[0]]: group for group in by_shifts.values()})
+        labels.append(first)
+    left, right = labels
+    grouped = {(left[a], right[b]): shift for (a, b), shift in pairs.items()
+               if a in left and b in right}
+    return groups, grouped

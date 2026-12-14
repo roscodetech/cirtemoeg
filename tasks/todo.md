@@ -320,10 +320,12 @@ Measured on the built Cirtemoeg Sans:
 - [x] All 52 letters: width, height and bar positions on whole or half units; stroke 1 unit.
 - [x] 2,698 of 2,704 letter pairs at 1.5 units. The rest: FJ PJ rJ 2.0 and AV VA 1.65 (they stop
       at the 3-unit tuck limit), GS 1.38 by pixel measurement (not checked further).
-- [ ] Slightly off the grid: 3 and ? (4.95 wide), 5 (6.02), & , ; ' " ( ) / * @.
-- [ ] & @ ( ) do not use the shared curve ending.
-- [ ] Mono: wide gaps around I i l j (bars offered, no answer yet).
-- [ ] Missing: accents, curly quotes, long dashes, square and curly brackets, and more.
+- [x] 3 and ? are exactly 5 wide, 5 is exactly 6; & , ; ' " ( ) / * @ ! are on the grid.
+- [x] @ ends on the 3-4-5 angle. ( ) are cut flat and & has a straight tail, so neither has
+      an open curve to end.
+- [x] Mono: I i l j have bars.
+- [x] 319 characters (was 83): accents, quotes, dashes, brackets, currency, maths.
+- [ ] Capitals with accents rise above the line: tight against descenders on the line above.
 
 ## Later: the full font pack (not started, waiting for Roscoe to say the Regular is done)
 - [ ] Finish the Regular first (list above): every weight and italic inherits it.

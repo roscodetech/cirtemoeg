@@ -55,11 +55,48 @@ def straight_edges(path: pathops.Path) -> list[tuple[float, tuple, tuple]]:
     return edges
 
 
+def bends(path: pathops.Path) -> dict[tuple, float]:
+    """How many degrees the outline turns at each of its points."""
+    rec, turns, legs = RecordingPen(), {}, []
+    path.draw(rec)
+    for op, args in rec.value:
+        if op == "moveTo":
+            legs, cur = [], args[0]
+            continue
+        chain = [cur, *(args or (legs[0][0],))]
+        steps = [(a, b) for a, b in zip(chain, chain[1:]) if math.dist(a, b) > 0.01]
+        if steps:
+            legs.append((chain[0], steps[0], steps[-1], chain[-1]))
+        cur = chain[-1]
+        if op == "closePath":
+            for before, after in zip([legs[-1], *legs], legs):
+                a, b = (math.atan2(q[1] - p[1], q[0] - p[0]) for p, q in (before[2], after[1]))
+                turns[after[0]] = abs(math.degrees((b - a + math.pi) % (2 * math.pi) - math.pi))
+    return turns
+
+
 @pytest.mark.parametrize("name", INKED)
 def test_no_nubs_or_steps(name, m):
-    bad = [(round(d, 1), a, b) for d, a, b in straight_edges(merged(name, m))
-           if 0.5 < d < MIN_EDGE]
+    """A short edge is a nub when it has a corner. One that runs smoothly into curves at both
+    ends (the 0.05-unit straight of 3 and ?) is not visible."""
+    path = merged(name, m)
+    turn = bends(path)
+    bad = [(round(d, 1), a, b) for d, a, b in straight_edges(path)
+           if 0.5 < d < MIN_EDGE and max(turn[a], turn[b]) > 1]
     assert not bad, f"{name} has stray micro-edges: {bad}"
+
+
+def test_nub_check_still_catches_a_real_nub():
+    """A 5-unit step on a bar has corners, so it must be reported."""
+    path = pathops.Path()
+    pen = path.getPen()
+    points = [(0, 0), (300, 0), (300, 100), (150, 100), (150, 105), (0, 105)]
+    pen.moveTo(points[0])
+    for point in points[1:]:
+        pen.lineTo(point)
+    pen.closePath()
+    short = [(a, b) for d, a, b in straight_edges(path) if 0.5 < d < MIN_EDGE]
+    assert short and all(bends(path)[a] > 80 for a, _b in short)
 
 
 @pytest.mark.parametrize("name", CAP_BAND)

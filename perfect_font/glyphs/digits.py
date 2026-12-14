@@ -6,7 +6,7 @@ import math
 
 from perfect_font.glyphs.base import GlyphDef
 from perfect_font.glyphs.joins import corner_diag, slant_width, tangent_angle, zed
-from perfect_font.glyphs.parts import arc, arc_pt, hbar, ring, tip, vstem
+from perfect_font.glyphs.parts import HOOK, arc, arc_pt, hbar, open_bowl_flat, ring, tip, vstem
 from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_polygon, draw_stadium_ring
 
@@ -54,10 +54,14 @@ def three(pen, m: Metrics) -> None:
     cap = m.cap_height
     r = (cap + m.stroke) / 4                     # same bowls as B
     cx = WIDTH * m.unit - r
-    tip(pen, m, cx, cap - r, r, up=False, left=True)
+    turn = cx - open_bowl_flat(m, r)
+    for y in (cap - m.half_stroke, m.half_stroke):
+        if turn < cx:
+            hbar(pen, m, turn, cx, y)
+    tip(pen, m, turn, cap - r, r, up=False, left=True)
     arc(pen, m, cx, cap - r, r, 90, -90)
     arc(pen, m, cx, r, r, 90, -90)
-    tip(pen, m, cx, r, r, up=True, left=True)
+    tip(pen, m, turn, r, r, up=True, left=True)
     hbar(pen, m, cx - m.half_stroke, cx, cap / 2)  # square-cut waist
 
 
@@ -73,13 +77,13 @@ def four(pen, m: Metrics) -> None:
 def five(pen, m: Metrics) -> None:
     cap, hs, s = m.cap_height, m.half_stroke, m.stroke
     w = WIDTH * m.unit
-    # The bowl's inner edge starts at the stem's bottom-right corner at 135 degrees; this
-    # radius is the one that makes the figure exactly WIDTH units wide.
-    c45 = math.sqrt(0.5)
-    r = (w - s * (1 - c45)) / (1 + c45)
-    vstem(pen, m, hs, r + (r - s) * c45, cap)
+    # The slanted tip ends directly below the stem's left edge, so the figure is exactly
+    # WIDTH wide; the bowl's inner edge starts at the stem's bottom-right corner.
+    r = w / (1 + math.cos(math.radians(HOOK)))
+    start = math.acos((w - r - s) / (r - s))
+    vstem(pen, m, hs, r + (r - s) * math.sin(start), cap)
     hbar(pen, m, 0, w - m.unit / 2, cap - hs)
-    arc(pen, m, w - r, r, r, 135, -90)
+    arc(pen, m, w - r, r, r, 180 - math.degrees(start), -90)
     tip(pen, m, w - r, r, r, up=True, left=True)
 
 

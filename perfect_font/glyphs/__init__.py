@@ -4,11 +4,16 @@ from __future__ import annotations
 
 from perfect_font.glyphs.base import GlyphDef
 from perfect_font.glyphs.digits import DIGITS
+from perfect_font.glyphs.latin import SPECIAL_LETTERS
 from perfect_font.glyphs.lowercase import LOWERCASE
+from perfect_font.glyphs.marks import ACCENTED
 from perfect_font.glyphs.punctuation import PUNCTUATION
+from perfect_font.glyphs.symbols import SYMBOLS
 from perfect_font.glyphs.uppercase import UPPERCASE
 
-ALL_GLYPHS: list[GlyphDef] = [*UPPERCASE, *LOWERCASE, *DIGITS, *PUNCTUATION]
+ALL_GLYPHS: list[GlyphDef] = [
+    *UPPERCASE, *LOWERCASE, *DIGITS, *PUNCTUATION, *SYMBOLS, *SPECIAL_LETTERS, *ACCENTED,
+]
 
 REGISTRY: dict[str, GlyphDef] = {g.name: g for g in ALL_GLYPHS}
 

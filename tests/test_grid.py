@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import unicodedata
+
 import pathops
 import pytest
 from fontTools.pens.recordingPen import RecordingPen
 
-from perfect_font.glyphs import REGISTRY
+from perfect_font.glyphs import ALL_GLYPHS, REGISTRY
 from perfect_font.glyphs.digits import DIGITS
+from perfect_font.glyphs.marks import ACCENTED
 from perfect_font.glyphs.parts import ess_radius
 from perfect_font.metrics import ENDINGS, Metrics
 from perfect_font.ufo_builder import build_ufo
@@ -86,6 +89,40 @@ def test_stacked_circles_get_half_a_unit_of_flat(char):
     assert x1 - x0 == pytest.approx(2 * ess_radius(M, height) + U / 2, abs=0.6)
 
 
+def _on_half_units(value: float) -> bool:
+    return abs(value / 50 - round(value / 50)) < 0.004
+
+
+# A tilde is two arcs of the 3-4-5 cut, which makes it 4 wide but 1.8 tall; an ogonek's tip
+# stops 1.2 units right of the foot it hangs from.
+OFF_GRID_MARKS = ("tilde", "ogonek")
+
+
+@pytest.mark.parametrize("name", [g.name for g in ALL_GLYPHS
+                                  if not g.is_blank and not g.name.endswith(OFF_GRID_MARKS)])
+def test_every_character_fits_a_whole_or_half_unit_box(name):
+    path = pathops.Path()
+    REGISTRY[name].recipe(path.getPen(), M)
+    path.simplify(fix_winding=True)
+    x0, y0, x1, y1 = path.bounds
+    for side, value in (("width", x1 - x0), ("bottom", y0), ("top", y1)):
+        assert _on_half_units(value), f"{name} {side} is {value / U:.3f} units"
+
+
+@pytest.mark.parametrize("name,units", [("three", 5), ("question", 5), ("five", 6)])
+def test_open_figures_have_whole_widths(name, units):
+    x0, _, x1, _ = outline(name).bounds
+    assert x1 - x0 == pytest.approx(units * U, abs=0.2)
+
+
+@pytest.mark.parametrize("char", "IilJj")
+def test_mono_narrow_letters_fill_their_cell(char):
+    """No letter in Mono may be a lone 1-unit stem adrift in an 8-unit cell."""
+    font = build_ufo(list(REGISTRY.values()), M, mono=True)
+    box = font[char].getBounds(font)
+    assert box.xMax - box.xMin >= 4.4 * U
+
+
 def test_default_stroke_is_one_unit():
     assert M.stroke == U == 100
 
@@ -132,7 +169,9 @@ def test_stemless_letters_only_lose_their_corners(char):
 
 def test_stemless_changes_no_other_glyph():
     for name, glyph in REGISTRY.items():
-        if name not in "abdgmnpqru" and not glyph.is_blank:
+        plain = unicodedata.normalize("NFD", chr(glyph.unicode))[0] if glyph.unicode else name
+        # ae stands on a's stem; mu is u, dcroat is d and thorn is p with something added
+        if plain not in "abdgmnpqru\u00e6\u00b5\u0111" and not glyph.is_blank:
             assert same_shape(outline(name), outline(name, m=STEMLESS)), name
 
 
@@ -167,8 +206,10 @@ def test_no_mono_glyph_leaves_its_cell():
     font = build_ufo(list(REGISTRY.values()), M, mono=True)
     for glyph in font:
         box = glyph.getBounds(font)
-        if box is not None:
-            assert box.xMin >= U / 2 - 1 and box.xMax <= glyph.width - U / 2 + 1, glyph.name
+        if box is not None and glyph.name != "underscore":  # underscores join on purpose
+            # the letter keeps its place in the cell, so its accent may use half the margin
+            margin = U / 4 if glyph.name in {g.name for g in ACCENTED} else U / 2
+            assert box.xMin >= margin - 1 and box.xMax <= glyph.width - margin + 1, glyph.name
 
 
 @pytest.mark.parametrize("char", "gj")

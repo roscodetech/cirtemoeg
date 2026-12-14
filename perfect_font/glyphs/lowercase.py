@@ -41,7 +41,7 @@ def _bowl(pen, m: Metrics):
     return r, cy
 
 
-def _stem_end(m: Metrics, corner: float) -> float:
+def stem_end(m: Metrics, corner: float) -> float:
     """Where a stem beside a curve stops: at its square ``corner``, or (Stemless) halfway up
     the x-height, where it already runs into the curve."""
     return corner if m.stem_corners else m.x_height / 2
@@ -50,11 +50,11 @@ def _stem_end(m: Metrics, corner: float) -> float:
 def a(pen, m: Metrics) -> None:
     # the foot stays in every version: without it a would be an o
     r, cy = _bowl(pen, m)
-    vstem(pen, m, 2 * r - m.half_stroke, 0, _stem_end(m, m.x_height))
+    vstem(pen, m, 2 * r - m.half_stroke, 0, stem_end(m, m.x_height))
 
 
 def b(pen, m: Metrics) -> None:
-    vstem(pen, m, m.half_stroke, _stem_end(m, 0), m.ascender)
+    vstem(pen, m, m.half_stroke, stem_end(m, 0), m.ascender)
     _bowl(pen, m)
 
 
@@ -67,7 +67,7 @@ def c(pen, m: Metrics) -> None:
 
 def d(pen, m: Metrics) -> None:
     r, cy = _bowl(pen, m)
-    vstem(pen, m, 2 * r - m.half_stroke, _stem_end(m, 0), m.ascender)
+    vstem(pen, m, 2 * r - m.half_stroke, stem_end(m, 0), m.ascender)
 
 
 def e(pen, m: Metrics) -> None:
@@ -90,7 +90,7 @@ def f(pen, m: Metrics) -> None:
 def g(pen, m: Metrics) -> None:
     _bowl(pen, m)
     stem_with_tail(pen, m, m.x_height - m.half_stroke, m.x_height / 2 - m.half_stroke,
-                   _stem_end(m, m.x_height))  # = j
+                   stem_end(m, m.x_height))  # = j
 
 
 def _arch_glyph(pen, m: Metrics, left_top: float) -> None:
@@ -106,15 +106,23 @@ def h(pen, m: Metrics) -> None:
     _arch_glyph(pen, m, m.ascender)
 
 
-def i(pen, m: Metrics) -> None:
+def dotless_i(pen, m: Metrics) -> None:
     vstem(pen, m, m.half_stroke, 0, m.x_height)
+
+
+def i(pen, m: Metrics) -> None:
+    dotless_i(pen, m)
     _tittle(pen, m, m.half_stroke)
 
 
+def dotless_j(pen, m: Metrics) -> None:
+    stem_with_tail(pen, m, m.x_height - m.half_stroke, m.x_height / 2 - m.half_stroke,
+                   m.x_height)  # = g
+
+
 def j(pen, m: Metrics) -> None:
-    stem_x = m.x_height - m.half_stroke
-    stem_with_tail(pen, m, stem_x, m.x_height / 2 - m.half_stroke, m.x_height)  # = g
-    _tittle(pen, m, stem_x)
+    dotless_j(pen, m)
+    _tittle(pen, m, m.x_height - m.half_stroke)
 
 
 def k(pen, m: Metrics) -> None:
@@ -141,7 +149,7 @@ def m(pen, mm: Metrics) -> None:
 
 
 def n(pen, m: Metrics) -> None:
-    _arch_glyph(pen, m, _stem_end(m, m.x_height))
+    _arch_glyph(pen, m, stem_end(m, m.x_height))
 
 
 def o(pen, m: Metrics) -> None:
@@ -149,19 +157,19 @@ def o(pen, m: Metrics) -> None:
 
 
 def p(pen, m: Metrics) -> None:
-    vstem(pen, m, m.half_stroke, m.descender, _stem_end(m, m.x_height))
+    vstem(pen, m, m.half_stroke, m.descender, stem_end(m, m.x_height))
     _bowl(pen, m)
 
 
 def q(pen, m: Metrics) -> None:
     r, cy = _bowl(pen, m)
-    vstem(pen, m, 2 * r - m.half_stroke, m.descender, _stem_end(m, m.x_height))
+    vstem(pen, m, 2 * r - m.half_stroke, m.descender, stem_end(m, m.x_height))
 
 
 def r(pen, m: Metrics) -> None:
     # the foot of t turned over, on a stem like n's
     r = m.x_height / 2
-    vstem(pen, m, m.half_stroke, 0, _stem_end(m, m.x_height))
+    vstem(pen, m, m.half_stroke, 0, stem_end(m, m.x_height))
     arc(pen, m, r, r, r, 90, 180)
     finish(pen, m, r, r, m.x_height, m.x_height, up=False)
 
@@ -184,7 +192,7 @@ def u(pen, m: Metrics) -> None:
     x, hs = m.x_height, m.half_stroke
     vstem(pen, m, hs, x / 2, x)
     half_bottom(pen, m, x / 2, x / 2, x / 2)
-    vstem(pen, m, x - hs, _stem_end(m, 0), x)
+    vstem(pen, m, x - hs, stem_end(m, 0), x)
 
 
 def v(pen, m: Metrics) -> None:
@@ -214,8 +222,40 @@ def z(pen, m: Metrics) -> None:
     zed(pen, m, m.x_height, m.x_height)
 
 
-def _l(pen, m: Metrics) -> None:
+def l(pen, m: Metrics) -> None:
     vstem(pen, m, m.half_stroke, 0, m.ascender)
+
+
+def _mono_stem(pen, m: Metrics, top: float) -> None:
+    """i and l in Mono: a 5-unit base and a bar to the left at the top fill the cell."""
+    x, hs, u = 2.5 * m.unit, m.half_stroke, m.unit
+    vstem(pen, m, x, 0, top)
+    hbar(pen, m, 0, x, top - hs)
+    hbar(pen, m, 0, 5 * u, hs)
+
+
+def mono_dotless_i(pen, m: Metrics) -> None:
+    _mono_stem(pen, m, m.x_height)
+
+
+def _mono_i(pen, m: Metrics) -> None:
+    mono_dotless_i(pen, m)
+    _tittle(pen, m, 2.5 * m.unit)
+
+
+def mono_l(pen, m: Metrics) -> None:
+    _mono_stem(pen, m, m.ascender)
+
+
+def mono_dotless_j(pen, m: Metrics) -> None:
+    dotless_j(pen, m)
+    stem_x = m.x_height - m.half_stroke
+    hbar(pen, m, stem_x - 2.5 * m.unit, stem_x, m.x_height - m.half_stroke)
+
+
+def _mono_j(pen, m: Metrics) -> None:
+    mono_dotless_j(pen, m)
+    _tittle(pen, m, m.x_height - m.half_stroke)
 
 
 LOWERCASE: list[GlyphDef] = [
@@ -227,10 +267,11 @@ LOWERCASE: list[GlyphDef] = [
     GlyphDef("f", 0x66, f, box=lambda m: (0, 4 * m.unit)),
     GlyphDef("g", 0x67, g),
     GlyphDef("h", 0x68, h),
-    GlyphDef("i", 0x69, i),
-    GlyphDef("j", 0x6A, j, box=lambda m: (m.x_height - m.stroke, m.x_height)),
+    GlyphDef("i", 0x69, i, mono_recipe=_mono_i),
+    GlyphDef("j", 0x6A, j, box=lambda m: (m.x_height - m.stroke, m.x_height),
+             mono_recipe=_mono_j),
     GlyphDef("k", 0x6B, k),
-    GlyphDef("l", 0x6C, _l),
+    GlyphDef("l", 0x6C, l, mono_recipe=mono_l),
     GlyphDef("m", 0x6D, m, mono_recipe=lambda p, m: _m(p, m, MONO_WIDTH * m.unit)),
     GlyphDef("n", 0x6E, n),
     GlyphDef("o", 0x6F, o),

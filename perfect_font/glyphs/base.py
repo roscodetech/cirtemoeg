@@ -32,4 +32,5 @@ class GlyphDef:
     # Set when ink is the wrong thing to space by: f's hook and j's tail hang past theirs,
     # digits share one column width.
     box: Box | None = None
-    mono_recipe: Recipe | None = None  # narrower drawing for glyphs wider than a mono cell
+    mono_recipe: Recipe | None = None  # drawing made to fit, or fill, a mono cell
+    mono_box: Box | None = None  # what Mono centres when not the ink: a letter, not its accent

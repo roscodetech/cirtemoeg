@@ -219,7 +219,14 @@ def Z(pen, m: Metrics) -> None:
     zed(pen, m, 7 * m.unit, m.cap_height)
 
 
-def _mono_O(pen, m: Metrics) -> None:
+def _mono_I(pen, m: Metrics) -> None:
+    cap, w = m.cap_height, 6 * m.unit
+    vstem(pen, m, w / 2, 0, cap)
+    for y in (m.half_stroke, cap - m.half_stroke):
+        hbar(pen, m, 0, w, y)
+
+
+def mono_O(pen, m: Metrics) -> None:
     r = MONO_WIDTH * m.unit / 2
     draw_stadium_ring(pen, r, m.cap_height / 2, r, m.cap_height / 2 - r, m.stroke)
 
@@ -247,7 +254,7 @@ def _mono_G(pen, m: Metrics) -> None:
 
 
 def _mono_Q(pen, m: Metrics) -> None:
-    _mono_O(pen, m)
+    mono_O(pen, m)
     _tail(pen, m, MONO_WIDTH * m.unit / 2)
 
 
@@ -264,13 +271,13 @@ UPPERCASE: list[GlyphDef] = [
     GlyphDef("F", 0x46, F),
     GlyphDef("G", 0x47, G, mono_recipe=_mono_G),
     GlyphDef("H", 0x48, H),
-    GlyphDef("I", 0x49, I),
+    GlyphDef("I", 0x49, I, mono_recipe=_mono_I),
     GlyphDef("J", 0x4A, J),
     GlyphDef("K", 0x4B, K),
     GlyphDef("L", 0x4C, L),
     GlyphDef("M", 0x4D, M, mono_recipe=lambda p, m: M(p, m, MONO_WIDTH)),
     GlyphDef("N", 0x4E, N),
-    GlyphDef("O", 0x4F, O, mono_recipe=_mono_O),
+    GlyphDef("O", 0x4F, O, mono_recipe=mono_O),
     GlyphDef("P", 0x50, P),
     GlyphDef("Q", 0x51, Q, mono_recipe=_mono_Q),
     GlyphDef("R", 0x52, R),

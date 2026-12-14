@@ -59,6 +59,9 @@ pens.py        primitive vocabulary (circle, ring, arc, disc, stroke, stadium)
 glyphs/
   base.py      GlyphDef (declarative recipe = pure fn of Metrics)
   parts.py     shared sub-shapes (stem, bar, half-rings, arcs, bowl band)
+  marks.py     accents and every accented letter
+  latin.py     AE OE slashed O eth thorn sharp s and friends
+  symbols.py   brackets, dashes, curly quotes, currency, maths
   joins.py     exact corner/tangent joins (K N R Y Z k z 2 7 &)
   strokes.py   chevron — constant-width diagonal join (A V W M K X y ...)
   uppercase.py / lowercase.py / digits.py / punctuation.py
@@ -119,6 +122,13 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
   exactly 1/10 of x-height. `b d p q` are one shape turned, and so are `n u`.
 - Letters made of two stacked circles (`s S B P R`) are one of those circles plus half a unit
   of flat wide: `stacked_width()` in `parts.py`.
+- Every digit and symbol sits in a box of whole or half units too. `( )` are cut from a
+  5-12-13 triangle (10 tall, 2 wide). Exceptions: a tilde is 1.8 tall and an ogonek ends 1.2
+  units past the foot it hangs from.
+- **319 characters:** all of ASCII, accented Latin for western, central and northern Europe,
+  Turkish, Baltic, Romanian and Welsh, plus quotes, dashes, currency and basic maths. Each
+  accent is one drawing (`glyphs/marks.py`), one unit above the letter, and `unicodedata`
+  says which letters to build. Not covered: Northern Sami, Vietnamese, Greek, Cyrillic.
 - **Cirtemoeg Stemless** is the alternative without those steps (`Metrics.stem_corners`):
   the stems of `a b d g m n p q r u` stop inside the curve. `a` keeps its foot, or it would
   be an `o`. Every other glyph is the same as the main font.
@@ -133,6 +143,7 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
     the inner radius. Open letters are about 1 unit narrower.
   - `flat` (Cirtemoeg Flat): straightens first, then curls on the small circle of the `s`.
 - `g` and `j` share one tail. On `j` it passes below the previous letter without touching it.
+- **Mono:** `I i l j` have bars, so no stem stands alone in its cell.
 - **Mono:** 8-unit cell. `C G M O Q W m w % @` have narrower 7-unit Mono drawings, so the
   round ones are stadiums, not circles; `@` is scaled down and therefore lighter.
 

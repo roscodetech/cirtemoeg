@@ -8,19 +8,39 @@ from fontTools.pens.transformPen import TransformPen
 
 from perfect_font.glyphs.base import MONO_WIDTH, GlyphDef
 from perfect_font.glyphs.joins import corner_diag, crossed_belt_angle
-from perfect_font.glyphs.parts import arc, arc_pt, carc, diag, ess, hbar, ring, tip, vstem
+from perfect_font.glyphs.parts import (
+    arc,
+    arc_pt,
+    carc,
+    diag,
+    ess,
+    hbar,
+    open_bowl_flat,
+    ring,
+    tip,
+    vstem,
+)
 from perfect_font.metrics import Metrics
-from perfect_font.pens import draw_disc, draw_ring, draw_stroke
+from perfect_font.pens import draw_disc, draw_polygon, draw_ring, draw_ring_arc, draw_stroke
 
 
 def _dot(pen, m: Metrics, cx: float, cy: float) -> None:
     draw_disc(pen, cx, cy, m.half_stroke)
 
 
-def _comma_tail(pen, m: Metrics, cx: float, top: float) -> None:
+def comma_tail(pen, m: Metrics, cx: float, top: float) -> None:
+    """A dot whose tail leans left, cut flat: 2 units tall and 1.5 wide overall."""
     hs = m.half_stroke
+    drop, reach = hs + m.unit, hs + m.unit / 2
+    # the lean t for which the tail's lower left corner lands exactly ``reach`` left of cx
+    a, b, c = drop**2 - hs**2, drop * reach, reach**2 - hs**2
+    t = (b - math.sqrt(b * b - a * c)) / a
+    n = math.hypot(1, t)
     _dot(pen, m, cx, top)
-    draw_stroke(pen, (cx, top), (cx - hs * 0.8, top - m.stroke * 1.7), m.stroke)
+    draw_polygon(pen, [
+        (cx - hs / n, top + hs * t / n), (cx + hs / n, top - hs * t / n),
+        (cx - drop * t + hs * n, top - drop), (cx - reach, top - drop),
+    ])
 
 
 def period(pen, m: Metrics) -> None:
@@ -28,7 +48,7 @@ def period(pen, m: Metrics) -> None:
 
 
 def comma(pen, m: Metrics) -> None:
-    _comma_tail(pen, m, m.half_stroke, m.half_stroke)
+    comma_tail(pen, m, m.half_stroke, m.half_stroke)
 
 
 def colon(pen, m: Metrics) -> None:
@@ -40,22 +60,25 @@ def colon(pen, m: Metrics) -> None:
 def semicolon(pen, m: Metrics) -> None:
     hs = m.half_stroke
     _dot(pen, m, hs, m.x_height - hs)
-    _comma_tail(pen, m, hs, hs)
+    comma_tail(pen, m, hs, hs)
 
 
 def exclam(pen, m: Metrics) -> None:
     hs = m.half_stroke
-    vstem(pen, m, hs, m.stroke * 1.7, m.cap_height)
+    vstem(pen, m, hs, 2 * m.stroke, m.cap_height)
     _dot(pen, m, hs, hs)
 
 
 def question(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
     r = (cap + m.stroke) / 4             # same bowl as B, P and R
-    tip(pen, m, r, cap - r, r, up=False, left=True)
+    turn = r - open_bowl_flat(m, r)
+    if turn < r:
+        hbar(pen, m, turn, r, cap - hs)
+    tip(pen, m, turn, cap - r, r, up=False, left=True)
     arc(pen, m, r, cap - r, r, 90, -90)
     # the hook ends square on the stem, which drops straight toward the dot
-    vstem(pen, m, r, m.stroke * 1.7, cap - 2 * r + m.stroke)
+    vstem(pen, m, r, 2 * m.stroke, cap - 2 * r + m.stroke)
     _dot(pen, m, r, hs)
 
 
@@ -63,33 +86,37 @@ def hyphen(pen, m: Metrics) -> None:
     hbar(pen, m, 0, 3 * m.unit, m.x_height / 2)
 
 
+def _paren(pen, m: Metrics, cx: float, mid: float) -> None:
+    """A flat-cut slice of a big circle. With one unit of stroke the inner edge is the
+    5-12-13 triangle, so it is exactly 10 tall and 2 wide."""
+    half, inner = m.cap_height / 2, 1.3 * m.cap_height
+    outer = inner + m.stroke
+    a_out, a_in = (math.degrees(math.asin(half / r)) for r in (outer, inner))
+    toward = 1 if mid == 0 else -1
+    for side in (-1, 1):
+        draw_ring_arc(pen, cx, half, outer, m.stroke, mid, mid + side * toward * a_out,
+                      mid + side * toward * a_in)
+
+
 def parenleft(pen, m: Metrics) -> None:
-    cap = m.cap_height
-    r = cap * 0.95            # large radius -> shallow, gentle curve
-    cyy = cap * 0.42
-    arc(pen, m, r, cyy, r, 155, 205)   # narrow sweep -> near-vertical, blunt ends
+    _paren(pen, m, 1.3 * m.cap_height + m.stroke, 180)
 
 
 def parenright(pen, m: Metrics) -> None:
-    cap = m.cap_height
-    r = cap * 0.95
-    cyy = cap * 0.42
-    arc(pen, m, -r, cyy, r, -25, 25)
+    _paren(pen, m, 0, 0)
 
 
 def slash(pen, m: Metrics) -> None:
-    cap = m.cap_height
-    diag(pen, m, (0.0, m.descender * 0.4), (cap * 0.5, cap))
+    corner_diag(pen, m, (0, -2 * m.unit), (6 * m.unit, m.cap_height))
 
 
 def quotesingle(pen, m: Metrics) -> None:
-    _comma_tail(pen, m, m.half_stroke, m.cap_height - m.half_stroke)
+    vstem(pen, m, m.half_stroke, m.cap_height - 2 * m.unit, m.cap_height)
 
 
 def quotedbl(pen, m: Metrics) -> None:
-    s, top = m.stroke, m.cap_height - m.half_stroke
-    _comma_tail(pen, m, m.half_stroke, top)
-    _comma_tail(pen, m, m.half_stroke + s * 1.6, top)
+    for x in (m.half_stroke, m.half_stroke + m.stroke + m.unit):
+        vstem(pen, m, x, m.cap_height - 2 * m.unit, m.cap_height)
 
 
 def plus(pen, m: Metrics) -> None:
@@ -108,13 +135,14 @@ def equal(pen, m: Metrics) -> None:
 
 
 def asterisk(pen, m: Metrics) -> None:
-    cap, hs = m.cap_height, m.half_stroke
-    cy = cap * 0.72
-    r = cap * 0.20
-    for k in range(3):                                   # three crossing strokes -> 6 arms
-        a = math.radians(60 * k + 90)
-        dx, dy = r * math.cos(a), r * math.sin(a)
-        draw_stroke(pen, (hs - dx, cy - dy), (hs + dx, cy + dy), m.stroke)
+    """Three crossing strokes in a 4-unit square hanging from the cap line."""
+    r, cy = 2 * m.unit, m.cap_height - 2 * m.unit
+    rise = r * math.tan(math.radians(30))
+    half = m.half_stroke / math.cos(math.radians(30))    # arms are cut upright at the box
+    vstem(pen, m, r, cy - r, cy + r)
+    for side in (-1, 1):
+        draw_polygon(pen, [(0, cy - side * rise - half), (2 * r, cy + side * rise - half),
+                           (2 * r, cy + side * rise + half), (0, cy - side * rise + half)])
 
 
 def numbersign(pen, m: Metrics) -> None:
@@ -154,7 +182,9 @@ def ampersand(pen, m: Metrics) -> None:
     for side in (-1, 1):
         a = axis + side * wrap
         draw_stroke(pen, arc_pt(*top, rt, a), arc_pt(*bot, rb, a + 180), m.stroke)
-    draw_stroke(pen, arc_pt(*bot, rb, 20), arc_pt(*bot, rb + cap * 0.20, 20), m.stroke)
+    lean = math.radians(20)              # the tail stops exactly 7 units from the left edge
+    reach = (7 * m.unit - cxb - hs * math.sin(lean)) / math.cos(lean)
+    draw_stroke(pen, arc_pt(*bot, rb, 20), arc_pt(*bot, reach, 20), m.stroke)
 
 
 def at(pen, m: Metrics) -> None:
@@ -170,7 +200,12 @@ def at(pen, m: Metrics) -> None:
     # stem top meets the bowl exactly at the stem's left edge: no sliver of a notch
     vstem(pen, m, stem_x, c, c + math.sqrt(rb * rb - (rb - m.stroke) ** 2))
     carc(pen, m, stem_x + curl, c, curl, 180, 360)
-    arc(pen, m, c, c, c, 0, 295)
+    # the shell stops on the 3-4-5 angle, clear of the curl; Upright cuts it vertically
+    end_out = end_in = 270 + math.degrees(math.asin(0.6))
+    if m.ending == "upright":
+        x = (c - m.stroke) / 2
+        end_out, end_in = (270 + math.degrees(math.asin(x / r)) for r in (c, c - m.stroke))
+    draw_ring_arc(pen, c, c, c, m.stroke, 0, end_out, end_in)
 
 
 def _mono_percent(pen, m: Metrics) -> None:
