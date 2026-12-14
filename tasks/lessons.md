@@ -8,3 +8,7 @@ for lowercase curves. Never tune a letter with its own one-off ratio.
 ## Measure gaps between rendered letters, and check the proof shows kerning
 **Correction (2026-12-14):** Roscoe saw uneven gaps (A B 1.2 units, C D 2.5) and j's tail under i. Spacing used four sidebearing classes, and the proof had never drawn kerning.
 **Rule:** Spacing is one number (nearest ink to nearest ink) computed from outlines, never per-class or hand-picked. After a spacing change, measure the pairs in the built font.
+
+## A fix to one letter applies to every letter sharing that part
+**Correction (2026-12-14):** I shortened j's tail and left g's long, and weakened the test that required them to match. Roscoe asked why they differ.
+**Rule:** When changing a shared part (tail, hook, stem step), change it in every letter that has it. If a consistency test fails, that is the warning: do not rewrite the test.

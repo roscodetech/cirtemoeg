@@ -78,7 +78,7 @@ def f(pen, m: Metrics) -> None:
 
 def g(pen, m: Metrics) -> None:
     _bowl(pen, m)
-    stem_with_tail(pen, m, m.x_height - m.half_stroke, m.x_height / 2 - m.half_stroke, m.x_height)
+    stem_with_tail(pen, m, m.x_height - m.half_stroke, m.x_height / 2 - m.half_stroke, m.x_height)  # = j
 
 
 def _arch_glyph(pen, m: Metrics, left_top: float) -> None:
@@ -101,9 +101,7 @@ def i(pen, m: Metrics) -> None:
 
 def j(pen, m: Metrics) -> None:
     stem_x = m.x_height - m.half_stroke
-    # Half of g's tail: it reaches 1.5 units left, exactly one letter gap, so it stops at
-    # the edge of the letter before it instead of running underneath.
-    stem_with_tail(pen, m, stem_x, m.x_height / 2 - m.half_stroke, m.x_height, sweep=90)
+    stem_with_tail(pen, m, stem_x, m.x_height / 2 - m.half_stroke, m.x_height)  # = g
     _tittle(pen, m, stem_x)
 
 

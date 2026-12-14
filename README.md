@@ -117,7 +117,7 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 - **One letter gap: 1.5 units**, nearest ink to nearest ink, for every Sans pair. Each side
   carries 0.75 and `kerning.py` computes the shift for every pair from the outlines (ink
   within 1 unit of height counts as facing; no pair closes up by more than 3).
-- `j`'s tail is half of `g`'s and reaches 1.5 left, so it stops at the previous letter's edge.
+- `g` and `j` share one tail, a quarter circle reaching 1.5 left, so `j`'s stops at the previous letter's edge.
 - **Mono:** 8-unit cell. `C G M O Q W m w % @` have narrower 7-unit Mono drawings, so the
   round ones are stadiums, not circles; `@` is scaled down and therefore lighter.
 
