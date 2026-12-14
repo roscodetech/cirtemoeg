@@ -82,6 +82,8 @@ def test_round_glyphs_stay_inside_their_circle(name, m):
     for op, args in rec.value:
         if args:
             px, py = args[-1]
+            if name == "e" and px > r and py < r - m.half_stroke - TOL:
+                continue  # below its bar, e finishes in the end of s (see test_grid.py)
             assert math.hypot(px - r, py - r) <= r + TOL, f"{name} pokes out at {args[-1]}"
 
 

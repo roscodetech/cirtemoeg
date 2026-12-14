@@ -12,6 +12,7 @@ from perfect_font.glyphs.parts import (
     arc,
     band_radius,
     ess,
+    ess_radius,
     half_bottom,
     half_top,
     hbar,
@@ -63,12 +64,15 @@ def d(pen, m: Metrics) -> None:
 
 def e(pen, m: Metrics) -> None:
     r, hs = m.x_height / 2, m.half_stroke
-    # The bowl starts where the crossbar's lower edge meets the circle, so bar and bowl
-    # share that corner. It carries on round to the flatter 3-4-5 cut, leaving a gap of
-    # exactly one unit on the outside: a circle with a bar and a gap, not a c with a bar.
-    a_start = -math.degrees(math.asin(hs / r))
-    arc(pen, m, r, r, r, a_start, 360 - HOOK)
+    # o's circle from the crossbar round to the bottom, then the end of s mirrored: the
+    # same small curve and the same cut, so the two letters finish alike.
+    a_start = -math.degrees(math.asin(hs / r))  # where the bar's lower edge meets the circle
+    arc(pen, m, r, r, r, a_start, 270)
     hbar(pen, m, hs, r + math.sqrt(r * r - hs * hs), r)
+    end_r = ess_radius(m, m.x_height)
+    end_x = m.x_height - end_r
+    hbar(pen, m, r, end_x, hs)
+    arc(pen, m, end_x, end_r, end_r, 270, 360 - HOOK)
 
 
 def f(pen, m: Metrics) -> None:

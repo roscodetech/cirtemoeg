@@ -122,11 +122,16 @@ def band_radius(m: Metrics, top: float, bottom: float) -> tuple[float, float]:
     return (t - b) / 2, (t + b) / 2
 
 
+def ess_radius(m: Metrics, height: float) -> float:
+    """Outer radius of an S's bowls: two of them share exactly one stroke at the waist."""
+    return (height + m.stroke) / 4
+
+
 def ess(pen, m: Metrics, width: float, height: float) -> None:
     """S of two equal bowls; straight runs between the quarter-circles take up any width
     beyond the natural one. Exactly symmetric under a 180-degree turn."""
-    s, hs = m.stroke, m.half_stroke
-    r = (height + s) / 4
+    hs = m.half_stroke
+    r = ess_radius(m, height)
     left, right = r, width - r
     top, bottom = height - r, r
     arc(pen, m, right, top, r, HOOK, 90)

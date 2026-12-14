@@ -277,4 +277,5 @@ Roscoe: gaps differ (A B vs C D) and j's tail runs under i.
 
 ## e as a circle with a gap (2026-12-14)
 Roscoe: e flicks up instead of reading as a circle with a gap.
-- [x] The bowl runs on to the S/5/6 cut, so the gap is 1 unit on the outside edge (was 1.5).
+- [x] Round like o, finishing in the end of s mirrored (Roscoe: e and s need to match).
+      Tried and dropped: flat cuts, and a plain circle with the s cut.

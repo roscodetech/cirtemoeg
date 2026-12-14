@@ -127,15 +127,19 @@ def test_tail_is_t_foot_mirrored(char):
     assert same_shape(curl(char, M.descender, True), curl("t", 0, False))
 
 
-def test_e_is_a_circle_with_a_one_unit_gap():
-    """Right of the bowl, e's outline leaves the circle only between y = 1 and 2 units."""
-    path, rec = pathops.Path(), RecordingPen()
-    REGISTRY["e"].recipe(path.getPen(), M)
-    path.simplify(fix_winding=True)
-    path.draw(rec)
-    r = M.x_height / 2
-    ends = [a[-1] for _op, a in rec.value if a]
-    on_rim = [(x, y) for x, y in ends
-              if x > 1.5 * r and y < r and abs(((x - r) ** 2 + (y - r) ** 2) ** 0.5 - r) < 1]
-    assert min(y for _, y in on_rim) == pytest.approx(U, abs=1)
-    assert any(y == pytest.approx(2 * U, abs=1) for _, y in on_rim)
+def test_e_finishes_in_the_end_of_s_mirrored():
+    """Bottom right of e is the bottom left of s, flipped: same curve, same cut."""
+    def corner(char: str, mirror: bool) -> pathops.Path:
+        path, rec, out, window = (pathops.Path(), RecordingPen(), pathops.Path(), pathops.Path())
+        REGISTRY[char].recipe(path.getPen(), M)
+        path.simplify(fix_winding=True)
+        path.draw(rec)
+        pen = out.getPen()
+        for op, args in rec.value:
+            getattr(pen, op)(*[(M.x_height - x if mirror else x, y) for x, y in args])
+        box = window.getPen()
+        box.moveTo((0, 0)); box.lineTo((2 * U, 0))
+        box.lineTo((2 * U, 1.5 * U)); box.lineTo((0, 1.5 * U)); box.closePath()
+        return pathops.op(out, window, pathops.PathOp.INTERSECTION, fix_winding=True)
+
+    assert same_shape(corner("e", True), corner("s", False))
