@@ -313,3 +313,23 @@ Roscoe: the top of r should match the top of s, without the corner sticking out.
 ## s follows the same rule as S B P R (2026-12-14)
 Roscoe: s looks like the odd one out; half a unit of flat looks best, but not as an exception.
 - [x] s is 3.5 wide, was 4. `stacked_width()`: one small circle plus half a unit, for s S B P R.
+
+## Checkpoint v1.0: the Regular weight (2026-12-14)
+Roscoe: keep exactly this. Tag `cirtemoeg-v1.0` holds the source and the built fonts.
+Measured on the built Cirtemoeg Sans:
+- [x] All 52 letters: width, height and bar positions on whole or half units; stroke 1 unit.
+- [x] 2,698 of 2,704 letter pairs at 1.5 units. The rest: FJ PJ rJ 2.0 and AV VA 1.65 (they stop
+      at the 3-unit tuck limit), GS 1.38 by pixel measurement (not checked further).
+- [ ] Slightly off the grid: 3 and ? (4.95 wide), 5 (6.02), & , ; ' " ( ) / * @.
+- [ ] & @ ( ) do not use the shared curve ending.
+- [ ] Mono: wide gaps around I i l j (bars offered, no answer yet).
+- [ ] Missing: accents, curly quotes, long dashes, square and curly brackets, and more.
+
+## Later: the full font pack (not started, waiting for Roscoe to say the Regular is done)
+- [ ] Finish the Regular first (list above): every weight and italic inherits it.
+- [ ] Weights: `--stroke` already builds other weights, but three rules assume stroke = 1 unit and
+      need a decision: e's five equal bands, stacked_width(), and the 1.5-unit gap.
+      The outline tests cover strokes 80, 100 and 118 only; the limit is 30% of cap height.
+- [ ] Italic: pick one angle for the whole font and decide between slanting the shapes and
+      redrawing the circles so strokes keep an even thickness.
+- [ ] Name every style as one family so apps show a single Cirtemoeg with a weight menu.
