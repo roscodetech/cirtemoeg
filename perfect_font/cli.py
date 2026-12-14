@@ -26,9 +26,11 @@ def _build_one(cfg: BuildConfig, out_dir: Path, proof: bool) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Build the parametric geometric font.")
-    p.add_argument("--all", action="store_true", help="build sans+mono, with every ending")
+    p.add_argument("--all", action="store_true", help="build sans+mono of every family")
     p.add_argument("--mono", action="store_true", help="monospace spacing")
     p.add_argument("--ending", choices=ENDINGS, default="slanted", help="how open curves end")
+    p.add_argument("--stemless", action="store_true",
+                   help="no square corner where a stem meets a curve")
     p.add_argument("--optical", action="store_true", help="enable optical overshoot")
     p.add_argument("--cap", type=int, default=None, help="cap height override")
     p.add_argument("--stroke", type=int, default=None, help="stroke weight override")
@@ -44,10 +46,11 @@ def main(argv: list[str] | None = None) -> int:
         overshoot=args.overshoot,
     )
     if args.all:
-        configs = [BuildConfig(mono=mono, ending=ending, **base)
-                   for ending in ENDINGS for mono in (False, True)]
+        families = [dict(ending=ending) for ending in ENDINGS] + [dict(stemless=True)]
+        configs = [BuildConfig(mono=mono, **family, **base)
+                   for family in families for mono in (False, True)]
     else:
-        configs = [BuildConfig(mono=args.mono, ending=args.ending, **base)]
+        configs = [BuildConfig(mono=args.mono, ending=args.ending, stemless=args.stemless, **base)]
 
     args.out.mkdir(parents=True, exist_ok=True)
     print(f"Building into {args.out}/")

@@ -301,4 +301,9 @@ Roscoe: both cuts look good on c; apply each to every letter; foot of t = top of
 Roscoe: the top of r should match the top of s, without the corner sticking out.
 - [x] r's stem now runs into its curve, as t, f and s do. Replaces the earlier full-height stem.
 - [x] The r/t/f test now includes the stem, not only the loop beside it.
-- [ ] n m h u p q b d a g keep their step.
+- [x] n m u p q b d a g keep their step in the main font (Roscoe: "for this one I want the stems").
+
+## Stemless alternative (2026-12-14)
+- [x] "Cirtemoeg Stemless" (Sans and Mono): no step on a b d g m n p q u; a keeps its foot.
+- [x] Main, Upright and Flat fonts unchanged. Only the slanted cut is built Stemless; the
+      upright and flat ones are available with --stemless --ending.

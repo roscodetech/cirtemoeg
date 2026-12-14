@@ -35,18 +35,19 @@ Dependencies are pure-Python / prebuilt wheels (`fontmake`, `ufoLib2`, `fonttool
 ## Build
 
 ```powershell
-# Sans + Mono with each of the three endings, and proof sheets, into dist/
+# Sans + Mono of all four families, and proof sheets, into dist/
 python -m perfect_font.cli --all --proof
 
 # single variants / overrides
 python -m perfect_font.cli --mono
 python -m perfect_font.cli --ending upright               # or slanted (default), flat
+python -m perfect_font.cli --stemless                    # combines with --ending and --mono
 python -m perfect_font.cli --optical --overshoot 12      # flip the optical seam on
 python -m perfect_font.cli --cap 1000 --stroke 90 --proof
 ```
 
 Outputs: `dist/Cirtemoeg-Sans.otf`, `.ttf`, `Cirtemoeg-Mono.otf`, `.ttf`, the same for
-`Cirtemoeg-Upright-*` and `Cirtemoeg-Flat-*` (own families, installable side by side), and
+`Cirtemoeg-Upright-*`, `Cirtemoeg-Flat-*` and `Cirtemoeg-Stemless-*` (own families, installable side by side), and
 `*-proof.png` specimen sheets with baseline / x-height / cap / descender guide lines.
 
 ## Architecture
@@ -117,6 +118,9 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 - Where a curve meets a full-height stem (`a b d g h m n p q u`) the step beside it is
   exactly 1/10 of x-height. `b d p q` are one shape turned, and so are `n u`.
 - `r` has no step: its top is the foot of `t` turned over, stem included.
+- **Cirtemoeg Stemless** is the alternative without those steps (`Metrics.stem_corners`):
+  the stems of `a b d g m n p q u` stop inside the curve. `a` keeps its foot, or it would
+  be an `o`. Every other glyph is the same as the main font.
 - **One letter gap: 1.5 units**, nearest ink to nearest ink, for every Sans pair. Each side
   carries 0.75 and `kerning.py` computes the shift for every pair from the outlines (ink
   within 1 unit of height counts as facing; no pair closes up by more than 3).

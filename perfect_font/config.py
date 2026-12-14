@@ -12,6 +12,7 @@ class BuildConfig:
     mono: bool = False
     optical: bool = False
     ending: str = "slanted"  # "upright" and "flat" are alternatives, each its own family
+    stemless: bool = False   # no square corner where a stem meets a curve; also its own family
     formats: tuple[str, ...] = ("otf", "ttf")
     base_name: str = "Cirtemoeg"
     cap_height: int | None = None
@@ -21,6 +22,7 @@ class BuildConfig:
     def metrics(self) -> Metrics:
         kwargs: dict[str, object] = {
             "overshoot_enabled": self.optical, "ending": self.ending,
+            "stem_corners": not self.stemless,
         }
         if self.cap_height is not None:
             kwargs["cap_height"] = self.cap_height
@@ -32,7 +34,12 @@ class BuildConfig:
 
     @property
     def family_name(self) -> str:
-        return self.base_name if self.ending == "slanted" else f"{self.base_name} {self.ending.title()}"
+        parts = [self.base_name]
+        if self.ending != "slanted":
+            parts.append(self.ending.title())
+        if self.stemless:
+            parts.append("Stemless")
+        return " ".join(parts)
 
     @property
     def stem(self) -> str:

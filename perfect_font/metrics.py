@@ -44,6 +44,9 @@ class Metrics:
     # "flat" = straighten first, then curl like s and cut across the stroke
     ending: str = "slanted"
 
+    # --- where a stem meets a curve: run on to a square corner, or stop in the curve ---
+    stem_corners: bool = True
+
     # --- proportional spacing ---
     side: int = 75           # every glyph, both sides: half the letter gap
 

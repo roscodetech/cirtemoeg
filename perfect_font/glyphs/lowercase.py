@@ -40,13 +40,20 @@ def _bowl(pen, m: Metrics):
     return r, cy
 
 
+def _stem_end(m: Metrics, corner: float) -> float:
+    """Where a stem beside a curve stops: at its square ``corner``, or (Stemless) halfway up
+    the x-height, where it already runs into the curve."""
+    return corner if m.stem_corners else m.x_height / 2
+
+
 def a(pen, m: Metrics) -> None:
+    # the foot stays in every version: without it a would be an o
     r, cy = _bowl(pen, m)
-    vstem(pen, m, 2 * r - m.half_stroke, 0, m.x_height)
+    vstem(pen, m, 2 * r - m.half_stroke, 0, _stem_end(m, m.x_height))
 
 
 def b(pen, m: Metrics) -> None:
-    vstem(pen, m, m.half_stroke, 0, m.ascender)
+    vstem(pen, m, m.half_stroke, _stem_end(m, 0), m.ascender)
     _bowl(pen, m)
 
 
@@ -59,7 +66,7 @@ def c(pen, m: Metrics) -> None:
 
 def d(pen, m: Metrics) -> None:
     r, cy = _bowl(pen, m)
-    vstem(pen, m, 2 * r - m.half_stroke, 0, m.ascender)
+    vstem(pen, m, 2 * r - m.half_stroke, _stem_end(m, 0), m.ascender)
 
 
 def e(pen, m: Metrics) -> None:
@@ -81,7 +88,8 @@ def f(pen, m: Metrics) -> None:
 
 def g(pen, m: Metrics) -> None:
     _bowl(pen, m)
-    stem_with_tail(pen, m, m.x_height - m.half_stroke, m.x_height / 2 - m.half_stroke, m.x_height)  # = j
+    stem_with_tail(pen, m, m.x_height - m.half_stroke, m.x_height / 2 - m.half_stroke,
+                   _stem_end(m, m.x_height))  # = j
 
 
 def _arch_glyph(pen, m: Metrics, left_top: float) -> None:
@@ -121,7 +129,7 @@ def _m(pen, mm: Metrics, width: float) -> None:
     x, hs = mm.x_height, mm.half_stroke
     step = (width - mm.stroke) / 2
     r = (step + mm.stroke) / 2
-    vstem(pen, mm, hs, 0, x)
+    vstem(pen, mm, hs, 0, x if mm.stem_corners else x - r)
     for side in (0, 1):
         half_top(pen, mm, r + side * step, x - r, r)
         vstem(pen, mm, hs + (side + 1) * step, 0, x - r)
@@ -132,7 +140,7 @@ def m(pen, mm: Metrics) -> None:
 
 
 def n(pen, m: Metrics) -> None:
-    _arch_glyph(pen, m, m.x_height)
+    _arch_glyph(pen, m, _stem_end(m, m.x_height))
 
 
 def o(pen, m: Metrics) -> None:
@@ -140,13 +148,13 @@ def o(pen, m: Metrics) -> None:
 
 
 def p(pen, m: Metrics) -> None:
-    vstem(pen, m, m.half_stroke, m.descender, m.x_height)
+    vstem(pen, m, m.half_stroke, m.descender, _stem_end(m, m.x_height))
     _bowl(pen, m)
 
 
 def q(pen, m: Metrics) -> None:
     r, cy = _bowl(pen, m)
-    vstem(pen, m, 2 * r - m.half_stroke, m.descender, m.x_height)
+    vstem(pen, m, 2 * r - m.half_stroke, m.descender, _stem_end(m, m.x_height))
 
 
 def r(pen, m: Metrics) -> None:
@@ -175,7 +183,7 @@ def u(pen, m: Metrics) -> None:
     x, hs = m.x_height, m.half_stroke
     vstem(pen, m, hs, x / 2, x)
     half_bottom(pen, m, x / 2, x / 2, x / 2)
-    vstem(pen, m, x - hs, 0, x)
+    vstem(pen, m, x - hs, _stem_end(m, 0), x)
 
 
 def v(pen, m: Metrics) -> None:

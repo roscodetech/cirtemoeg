@@ -29,6 +29,14 @@ def test_flat_alternative_is_its_own_family():
     assert (cfg.family_name, cfg.stem) == ("Cirtemoeg Flat", "Cirtemoeg-Flat-Sans")
 
 
+def test_stemless_alternative_is_its_own_family():
+    cfg = BuildConfig(stemless=True)
+    assert not cfg.metrics().stem_corners
+    assert (cfg.family_name, cfg.stem) == ("Cirtemoeg Stemless", "Cirtemoeg-Stemless-Sans")
+    assert BuildConfig().metrics().stem_corners
+    assert BuildConfig(stemless=True, ending="upright").family_name == "Cirtemoeg Upright Stemless"
+
+
 def test_config_metric_overrides():
     cfg = BuildConfig(cap_height=800, stroke=100, overshoot=20, optical=True)
     m = cfg.metrics()
@@ -55,6 +63,14 @@ def test_cli_builds_the_alternatives_beside_the_main_font(tmp_path):
     names = {TTFont(tmp_path / f"{stem}.ttf")["name"].getDebugName(1)
              for stem in ("Cirtemoeg-Sans", "Cirtemoeg-Upright-Sans", "Cirtemoeg-Flat-Sans")}
     assert names == {"Cirtemoeg Sans", "Cirtemoeg Upright Sans", "Cirtemoeg Flat Sans"}
+
+
+@pytest.mark.compile
+def test_cli_all_builds_every_family(tmp_path):
+    assert main(["--all", "--out", str(tmp_path)]) == 0
+    families = ("Cirtemoeg", "Cirtemoeg-Upright", "Cirtemoeg-Flat", "Cirtemoeg-Stemless")
+    assert {p.stem for p in tmp_path.glob("*.ttf")} == {
+        f"{family}-{style}" for family in families for style in ("Sans", "Mono")}
 
 
 def test_unknown_ending_is_rejected():

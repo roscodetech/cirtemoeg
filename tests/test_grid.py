@@ -14,6 +14,7 @@ from perfect_font.ufo_builder import build_ufo
 
 M = Metrics()
 FLAT = Metrics(ending="flat")
+STEMLESS = Metrics(stem_corners=False)
 U = M.unit
 
 WIDTHS = {
@@ -109,6 +110,31 @@ def test_every_stem_steps_one_tenth_beside_its_curve(char):
     x, step = M.x_height, M.x_height / 10
     stems = {M.stroke, x - M.stroke}
     assert points & {(s, y) for s in stems for y in (step, x - step)}
+
+
+@pytest.mark.parametrize("char", "abdgmnpqu")
+def test_stemless_letters_only_lose_their_corners(char):
+    """Nothing is added or moved: the only change is the corner, and the box stays."""
+    normal, bare = outline(char), outline(char, m=STEMLESS)
+    assert bare.bounds == pytest.approx(normal.bounds, abs=0.6)
+    added = pathops.op(bare, normal, pathops.PathOp.DIFFERENCE, fix_winding=True)
+    lost = pathops.op(normal, bare, pathops.PathOp.DIFFERENCE, fix_winding=True)
+    assert abs(added.area) < 1 and abs(lost.area) > 0.1 * U * U
+
+
+def test_stemless_changes_no_other_glyph():
+    for name, glyph in REGISTRY.items():
+        if name not in "abdgmnpqu" and not glyph.is_blank:
+            assert same_shape(outline(name), outline(name, m=STEMLESS)), name
+
+
+@pytest.mark.parametrize("a,b", [("b", "q"), ("d", "p"), ("n", "u")])
+def test_stemless_letters_are_still_one_shape_turned(a, b):
+    assert same_shape(outline(a, m=STEMLESS), outline(b, "rotate", STEMLESS))
+
+
+def test_stemless_a_is_not_an_o():
+    assert not same_shape(outline("a", m=STEMLESS), outline("o"))
 
 
 def test_e_is_five_equal_bands():
