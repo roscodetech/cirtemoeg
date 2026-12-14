@@ -289,3 +289,10 @@ Roscoe: the s ending looks best; it must be the same everywhere, and t's foot = 
 Roscoe: the s-style ending is consistent but straightens c; c should be an incomplete o.
 - [x] Main font: every open curve stays on its circle and stops at the s cut.
 - [x] Previous drawing kept as "Cirtemoeg Flat" (Sans and Mono), outlines unchanged.
+
+## Slanted and upright cuts as alternatives, on every open curve (2026-12-14)
+Roscoe: both cuts look good on c; apply each to every letter; foot of t = top of r.
+- [x] One shared tip for every open curve, including J, 2 and ? which still ended square.
+- [x] Families: Cirtemoeg (slanted), Cirtemoeg Upright, Cirtemoeg Flat; Sans and Mono each.
+- [x] Test: the loops of t, r and f are the same shape in all three.
+- [ ] Not changed: & @ ( ).

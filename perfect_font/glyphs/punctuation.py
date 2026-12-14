@@ -8,7 +8,7 @@ from fontTools.pens.transformPen import TransformPen
 
 from perfect_font.glyphs.base import MONO_WIDTH, GlyphDef
 from perfect_font.glyphs.joins import corner_diag, crossed_belt_angle
-from perfect_font.glyphs.parts import arc, arc_pt, carc, diag, ess, hbar, ring, vstem
+from perfect_font.glyphs.parts import arc, arc_pt, carc, diag, ess, hbar, ring, tip, vstem
 from perfect_font.metrics import Metrics
 from perfect_font.pens import draw_disc, draw_ring, draw_stroke
 
@@ -52,7 +52,8 @@ def exclam(pen, m: Metrics) -> None:
 def question(pen, m: Metrics) -> None:
     cap, hs = m.cap_height, m.half_stroke
     r = (cap + m.stroke) / 4             # same bowl as B, P and R
-    arc(pen, m, r, cap - r, r, 180, -90)
+    tip(pen, m, r, cap - r, r, up=False, left=True)
+    arc(pen, m, r, cap - r, r, 90, -90)
     # the hook ends square on the stem, which drops straight toward the dot
     vstem(pen, m, r, m.stroke * 1.7, cap - 2 * r + m.stroke)
     _dot(pen, m, r, hs)

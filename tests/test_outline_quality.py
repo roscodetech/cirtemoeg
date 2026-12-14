@@ -24,8 +24,8 @@ CAP_BAND = [*"ABCDEFGHIJKLMNOPQRSTUVWXYZ", "zero", "one", "two", "three", "four"
 
 
 @pytest.fixture(params=[Metrics(), Metrics(stroke=80), Metrics(stroke=118),
-                        Metrics(flat_endings=True)],
-                ids=["regular", "light", "bold", "flat"])
+                        Metrics(ending="flat"), Metrics(ending="upright")],
+                ids=["regular", "light", "bold", "flat", "upright"])
 def m(request) -> Metrics:
     return request.param
 
@@ -84,7 +84,7 @@ def test_round_glyphs_stay_inside_their_circle(name, m):
     for op, args in rec.value:
         if args:
             px, py = args[-1]
-            if m.flat_endings and name in "cCeG" and px > r and abs(py - r) > m.half_stroke + TOL:
+            if m.ending == "flat" and name in "cCeG" and px > r and abs(py - r) > m.half_stroke + TOL:
                 assert px <= d + TOL and -TOL <= py <= d + TOL
                 continue
             assert math.hypot(px - r, py - r) <= r + TOL, f"{name} pokes out at {args[-1]}"

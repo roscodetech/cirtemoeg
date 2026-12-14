@@ -7,6 +7,7 @@ from fontTools.ttLib import TTFont
 
 from perfect_font.cli import main
 from perfect_font.config import BuildConfig
+from perfect_font.metrics import ENDINGS, Metrics
 
 
 def test_config_defaults_to_strict_sans():
@@ -23,8 +24,8 @@ def test_config_optical_and_mono_naming():
 
 
 def test_flat_alternative_is_its_own_family():
-    cfg = BuildConfig(flat=True)
-    assert cfg.metrics().flat_endings
+    cfg = BuildConfig(ending="flat")
+    assert cfg.metrics().ending == "flat"
     assert (cfg.family_name, cfg.stem) == ("Cirtemoeg Flat", "Cirtemoeg-Flat-Sans")
 
 
@@ -48,9 +49,14 @@ def test_cli_builds_mono_font(tmp_path):
 
 
 @pytest.mark.compile
-def test_cli_builds_flat_alternative_beside_the_main_font(tmp_path):
-    for extra in ([], ["--flat"]):
-        assert main([*extra, "--out", str(tmp_path)]) == 0
+def test_cli_builds_the_alternatives_beside_the_main_font(tmp_path):
+    for ending in ENDINGS:
+        assert main(["--ending", ending, "--out", str(tmp_path)]) == 0
     names = {TTFont(tmp_path / f"{stem}.ttf")["name"].getDebugName(1)
-             for stem in ("Cirtemoeg-Sans", "Cirtemoeg-Flat-Sans")}
-    assert names == {"Cirtemoeg Sans", "Cirtemoeg Flat Sans"}  # both can be installed
+             for stem in ("Cirtemoeg-Sans", "Cirtemoeg-Upright-Sans", "Cirtemoeg-Flat-Sans")}
+    assert names == {"Cirtemoeg Sans", "Cirtemoeg Upright Sans", "Cirtemoeg Flat Sans"}
+
+
+def test_unknown_ending_is_rejected():
+    with pytest.raises(ValueError, match="ending must be one of"):
+        Metrics(ending="wavy")

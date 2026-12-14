@@ -93,10 +93,11 @@ def I(pen, m: Metrics) -> None:
 
 
 def J(pen, m: Metrics) -> None:
-    # the same 5-unit hook as g and j, standing on the baseline
+    # the same hook as g and j, standing on the baseline
     r, hs = m.x_height / 2, m.half_stroke
     vstem(pen, m, 2 * r - hs, r, m.cap_height)
-    half_bottom(pen, m, r, r, r)
+    arc(pen, m, r, r, r, 270, 360)
+    finish(pen, m, r, r, 0, m.x_height, up=True, left=True)
 
 
 def K(pen, m: Metrics) -> None:

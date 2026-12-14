@@ -16,6 +16,9 @@ from perfect_font.pens import draw_diag, draw_disc, draw_ring, draw_ring_arc, dr
 # Every open curve is cut at one angle, from the 3-4-5 triangle (sin = 3/5).
 HOOK = math.degrees(math.asin(0.6))
 
+# The upright cut crosses a stroke this far out along the radius of its inner edge.
+UPRIGHT_REACH = 2 / 3
+
 
 def diag(pen, m: Metrics, p0, p1) -> None:
     """A diagonal of constant *visual* (perpendicular) weight, ends cut flush on the
@@ -83,23 +86,36 @@ def carc(
     return p0, p1
 
 
+def tip(pen, m: Metrics, cx: float, cy: float, r: float, *, up: bool, left: bool = False) -> None:
+    """The last stretch of every open curve in the font, from a circle's lowest point (``up``)
+    or highest point round towards one side, ending in the font's cut."""
+    if m.ending == "upright":
+        x = (r - m.stroke) * UPRIGHT_REACH
+        outer, inner = math.degrees(math.acos(x / r)), math.degrees(math.acos(UPRIGHT_REACH))
+    else:
+        outer = inner = HOOK
+
+    def place(angle: float) -> float:
+        angle = 180 - angle if left else angle
+        return 360 - angle if up else angle
+
+    draw_ring_arc(pen, cx, cy, r, m.stroke, 270 if up else 90, place(outer), place(inner))
+
+
 def finish(pen, m: Metrics, cx: float, radius: float, edge: float, height: float, *,
            up: bool, left: bool = False) -> None:
-    """The one ending every open curve shares, cut at the same angle as s.
+    """The one ending every open curve shares.
 
     Takes over where a circle of ``radius`` around ``cx`` touches ``edge`` (its lowest point,
     or its highest when ``up`` is False) and simply stays on that circle, so c is an o with a
-    piece missing. With ``flat_endings`` it runs straight, then curls on the small circle of
+    piece missing. With the flat ending it runs straight, then curls on the small circle of
     an s of ``height``, inside the same box.
     """
-    r, side = ess_radius(m, height) if m.flat_endings else radius, -1 if left else 1
+    r, side = ess_radius(m, height) if m.ending == "flat" else radius, -1 if left else 1
     turn, inward = cx + side * (radius - r), 1 if up else -1
     if turn != cx:
         hbar(pen, m, min(cx, turn), max(cx, turn), edge + inward * m.half_stroke)
-    lowest, tip = (270, 360 - HOOK) if up else (90, HOOK)
-    if left:
-        tip = 180 - tip if not up else 540 - tip
-    arc(pen, m, turn, edge + inward * r, r, min(lowest, tip), max(lowest, tip))
+    tip(pen, m, turn, edge + inward * r, r, up=up, left=left)
 
 
 def stem_with_tail(pen, m: Metrics, stem_x: float, radius: float, top: float) -> None:
@@ -151,10 +167,10 @@ def ess(pen, m: Metrics, width: float, height: float) -> None:
     r = ess_radius(m, height)
     left, right = r, width - r
     top, bottom = height - r, r
-    arc(pen, m, right, top, r, HOOK, 90)
+    tip(pen, m, right, top, r, up=False)
     arc(pen, m, left, top, r, 90, 270)
     arc(pen, m, right, bottom, r, -90, 90)
-    arc(pen, m, left, bottom, r, 180 + HOOK, 270)
+    tip(pen, m, left, bottom, r, up=True, left=True)
     if right > left:
         for y in (height - hs, height / 2, hs):
             hbar(pen, m, left, right, y)

@@ -39,10 +39,11 @@ def draw_ring(pen, cx: float, cy: float, outer_r: float, thickness: float) -> No
 
 
 def draw_ring_arc(
-    pen, cx: float, cy: float, outer_r: float, thickness: float, start_deg: float, end_deg: float
+    pen, cx: float, cy: float, outer_r: float, thickness: float, start_deg: float, end_deg: float,
+    inner_end_deg: float | None = None,
 ) -> None:
     """An open monoline arc (partial annulus): c, e, shoulders, tails."""
-    play(pen, g.ring_arc_contour(cx, cy, outer_r, thickness, start_deg, end_deg))
+    play(pen, g.ring_arc_contour(cx, cy, outer_r, thickness, start_deg, end_deg, inner_end_deg))
 
 
 def draw_stadium_ring(

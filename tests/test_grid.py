@@ -9,26 +9,26 @@ from fontTools.pens.recordingPen import RecordingPen
 from perfect_font.glyphs import REGISTRY
 from perfect_font.glyphs.digits import DIGITS
 from perfect_font.glyphs.parts import ess_radius
-from perfect_font.metrics import Metrics
+from perfect_font.metrics import ENDINGS, Metrics
 from perfect_font.ufo_builder import build_ufo
 
 M = Metrics()
-FLAT = Metrics(flat_endings=True)
+FLAT = Metrics(ending="flat")
 U = M.unit
 
 WIDTHS = {
-    1: "il", 4: "s", 5: "abdeghknopquvxyzJ", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
+    1: "il", 4: "s", 5: "abdeghknopquvxyz", 6: "BEFLPRS", 7: "ADHKNTUVXYZ",
     9: "mwM", 10: "GOQ", 12: "W",
 }
 
 # Letters that stop at the shared ending: 1/5 of the radius short of the full circle.
-OPEN_WIDTHS = {4.5: "crj", 5.5: "ft", 9: "C"}
+OPEN_WIDTHS = {4.5: "crjJ", 5.5: "ft", 9: "C"}
 
 
-def outline(char: str, turn: str = "") -> pathops.Path:
+def outline(char: str, turn: str = "", m: Metrics = M) -> pathops.Path:
     """Merged outline moved to the origin, optionally rotated or flipped in its own box."""
     rec, path = RecordingPen(), pathops.Path()
-    REGISTRY[char].recipe(path.getPen(), M)
+    REGISTRY[char].recipe(path.getPen(), m)
     path.simplify(fix_winding=True)
     x0, y0, x1, y1 = path.bounds
     path.draw(rec)
@@ -184,3 +184,48 @@ def test_flat_alternative_finishes_every_open_curve_like_s(char):
     edge = {"f": M.ascender, "g": M.descender, "j": M.descender}.get(char, size if top else 0)
     got = ending(char, right=char not in "gj", top=top, edge=edge, side=side)
     assert same_shape(got, wanted)
+
+
+def _window(path: pathops.Path, x0: float, x1: float, y1: float, dx: float = 0) -> pathops.Path:
+    """The part of ``path`` between x0 and x1, up to y1, moved left by dx."""
+    moved, box, rec = pathops.Path(), pathops.Path(), RecordingPen()
+    path.draw(rec)
+    pen = moved.getPen()
+    for op, args in rec.value:
+        getattr(pen, op)(*[(x - dx, y) for x, y in args])
+    pen = box.getPen()
+    pen.moveTo((x0, 0)); pen.lineTo((x1, 0)); pen.lineTo((x1, y1)); pen.lineTo((x0, y1)); pen.closePath()
+    return pathops.op(moved, box, pathops.PathOp.INTERSECTION, fix_winding=True)
+
+
+@pytest.mark.parametrize("ending", ENDINGS)
+def test_foot_of_t_is_the_top_of_r_turned_over(ending):
+    """The loop beside the stem is one shape: bottom of t, top of r, top of f, foot of e."""
+    m, r = Metrics(ending=ending), M.x_height / 2
+    loop = _window(outline("t", m=m), U, 9 * U, r, dx=U)
+    assert same_shape(loop, _window(outline("r", "flip", m), U, 9 * U, r))
+    assert same_shape(loop, _window(outline("f", "flip", m), U, 9 * U, r, dx=U))
+
+
+def test_upright_endings_are_vertical():
+    """Every open curve of the Upright font has a vertical end, and none is slanted."""
+    m = Metrics(ending="upright")
+    for char in "cerftgjsCGSJ23569?":
+        rec = RecordingPen()
+        path = pathops.Path()
+        name = {"2": "two", "3": "three", "5": "five", "6": "six", "9": "nine",
+                "?": "question"}.get(char, char)
+        REGISTRY[name].recipe(path.getPen(), m)
+        path.simplify(fix_winding=True)
+        path.draw(rec)
+        ends, cur, start = [], None, None
+        for op, args in rec.value:
+            here = args[-1] if args else start
+            if op == "moveTo":
+                start = here
+            elif op in ("lineTo", "closePath"):
+                ends.append((abs(here[0] - cur[0]), abs(here[1] - cur[1])))
+            cur = here
+        assert any(dx < 0.5 and U < dy < 1.4 * U for dx, dy in ends), char
+        if char not in "2":  # its spine is a diagonal
+            assert not any(dx > 0.5 and dy > 0.5 for dx, dy in ends), char

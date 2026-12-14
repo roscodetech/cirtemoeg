@@ -67,13 +67,16 @@ def _arc_curves(cx: float, cy: float, r: float, a0: float, a1: float) -> tuple[P
 
 
 def ring_arc_contour(
-    cx: float, cy: float, outer_r: float, thickness: float, start_deg: float, end_deg: float
+    cx: float, cy: float, outer_r: float, thickness: float, start_deg: float, end_deg: float,
+    inner_end_deg: float | None = None,
 ) -> Contour:
-    """An open monoline arc (partial annulus) with flat radial terminals."""
+    """An open monoline arc (partial annulus) with flat terminals: radial, unless the inner
+    edge is given its own end angle."""
     a0, a1 = math.radians(start_deg), math.radians(end_deg)
     inner_r = outer_r - thickness
     o_start, o_curves = _arc_curves(cx, cy, outer_r, a0, a1)
-    i_start, i_curves = _arc_curves(cx, cy, inner_r, a1, a0)
+    a_in = a1 if inner_end_deg is None else math.radians(inner_end_deg)
+    i_start, i_curves = _arc_curves(cx, cy, inner_r, a_in, a0)
     return orient([("move", o_start), *o_curves, ("line", i_start), *i_curves], ccw=True)
 
 

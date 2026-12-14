@@ -20,6 +20,8 @@ from dataclasses import dataclass
 # k = 4/3 * (sqrt(2) - 1). Centralised here so every "true circle" is identical.
 KAPPA = 0.5522847498307936
 
+ENDINGS = ("slanted", "upright", "flat")
+
 # Heaviest stroke (fraction of cap height) at which every glyph can still be constructed;
 # beyond it the two loops of '&' collide.
 MAX_STROKE_RATIO = 0.30
@@ -38,7 +40,9 @@ class Metrics:
     overshoot_enabled: bool = False
 
     # --- how open curves end (see glyphs/parts.py finish) ---
-    flat_endings: bool = False   # True = the "Flat" alternative: straighten, then curl like s
+    # "slanted" = cut across the stroke; "upright" = cut vertically, parallel to the stems;
+    # "flat" = straighten first, then curl like s and cut across the stroke
+    ending: str = "slanted"
 
     # --- proportional spacing ---
     side: int = 75           # every glyph, both sides: half the letter gap
@@ -47,6 +51,8 @@ class Metrics:
     mono_advance: int = 800
 
     def __post_init__(self) -> None:
+        if self.ending not in ENDINGS:
+            raise ValueError(f"ending must be one of {ENDINGS}, got {self.ending!r}")
         if self.upm <= 0:
             raise ValueError(f"upm must be positive, got {self.upm}")
         if self.cap_height <= 0 or self.cap_height % 2 != 0:

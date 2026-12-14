@@ -11,7 +11,7 @@ from perfect_font.metrics import Metrics
 class BuildConfig:
     mono: bool = False
     optical: bool = False
-    flat: bool = False  # the alternative drawing, installed as its own family
+    ending: str = "slanted"  # "upright" and "flat" are alternatives, each its own family
     formats: tuple[str, ...] = ("otf", "ttf")
     base_name: str = "Cirtemoeg"
     cap_height: int | None = None
@@ -20,7 +20,7 @@ class BuildConfig:
 
     def metrics(self) -> Metrics:
         kwargs: dict[str, object] = {
-            "overshoot_enabled": self.optical, "flat_endings": self.flat,
+            "overshoot_enabled": self.optical, "ending": self.ending,
         }
         if self.cap_height is not None:
             kwargs["cap_height"] = self.cap_height
@@ -32,7 +32,7 @@ class BuildConfig:
 
     @property
     def family_name(self) -> str:
-        return f"{self.base_name} Flat" if self.flat else self.base_name
+        return self.base_name if self.ending == "slanted" else f"{self.base_name} {self.ending.title()}"
 
     @property
     def stem(self) -> str:
