@@ -304,6 +304,8 @@ Roscoe: the top of r should match the top of s, without the corner sticking out.
 - [x] n m u p q b d a g keep their step in the main font (Roscoe: "for this one I want the stems").
 
 ## Stemless alternative (2026-12-14)
-- [x] "Cirtemoeg Stemless" (Sans and Mono): no step on a b d g m n p q u; a keeps its foot.
-- [x] Main, Upright and Flat fonts unchanged. Only the slanted cut is built Stemless; the
+- [x] "Cirtemoeg Stemless" (Sans and Mono): no step on a b d g m n p q r u; a keeps its foot.
+- [x] r has its stem corner back in Main, Upright and Flat (Roscoe: "r seems to be missing its
+      stem"); the rounded r is Stemless only.
+- [x] Every other letter in Main, Upright and Flat unchanged. Only the slanted cut is built Stemless; the
       upright and flat ones are available with --stemless --ending.

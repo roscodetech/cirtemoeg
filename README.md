@@ -115,11 +115,10 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 
 - Heights: x-height 5, `t` and the i/j dots 7, capitals and ascenders 10, descenders -5.
 - `e` is five equal bands: stroke, gap, stroke, gap, stroke.
-- Where a curve meets a full-height stem (`a b d g h m n p q u`) the step beside it is
+- Where a curve meets a full-height stem (`a b d g h m n p q r u`) the step beside it is
   exactly 1/10 of x-height. `b d p q` are one shape turned, and so are `n u`.
-- `r` has no step: its top is the foot of `t` turned over, stem included.
 - **Cirtemoeg Stemless** is the alternative without those steps (`Metrics.stem_corners`):
-  the stems of `a b d g m n p q u` stop inside the curve. `a` keeps its foot, or it would
+  the stems of `a b d g m n p q r u` stop inside the curve. `a` keeps its foot, or it would
   be an `o`. Every other glyph is the same as the main font.
 - **One letter gap: 1.5 units**, nearest ink to nearest ink, for every Sans pair. Each side
   carries 0.75 and `kerning.py` computes the shift for every pair from the outlines (ink

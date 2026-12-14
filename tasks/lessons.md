@@ -16,3 +16,7 @@ for lowercase curves. Never tune a letter with its own one-off ratio.
 ## A new detail is a font-wide rule, not a one-letter fix
 **Correction (2026-12-14):** e got the s ending while c, t, f, r, g, j kept another cut. Roscoe: "it needs to be consistent throughout".
 **Rule:** Before showing a new ending, join or cut on one letter, list every letter with the same feature and show them all with it. Put the shape in one shared function.
+
+## A letter in a family follows the family's rule, in every version
+**Correction (2026-12-14):** I rounded r in the main font while n m u p kept their stem corner. Roscoe: "r seems to be missing its stem".
+**Rule:** When a request changes one letter of a family, show it beside the rest of that family before shipping. If it then stands out, offer the change as an alternative font instead.

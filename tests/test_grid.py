@@ -98,7 +98,7 @@ def test_bowl_letters_and_digits_share_their_advance():
     assert len({font[g.name].width for g in DIGITS}) == 1
 
 
-@pytest.mark.parametrize("char", "abdghmnpqu")
+@pytest.mark.parametrize("char", "abdghmnpqru")
 def test_every_stem_steps_one_tenth_beside_its_curve(char):
     """Where a curve joins a full-height stem, the step is 1/10 of x-height everywhere."""
     rec = RecordingPen()
@@ -112,7 +112,7 @@ def test_every_stem_steps_one_tenth_beside_its_curve(char):
     assert points & {(s, y) for s in stems for y in (step, x - step)}
 
 
-@pytest.mark.parametrize("char", "abdgmnpqu")
+@pytest.mark.parametrize("char", "abdgmnpqru")
 def test_stemless_letters_only_lose_their_corners(char):
     """Nothing is added or moved: the only change is the corner, and the box stays."""
     normal, bare = outline(char), outline(char, m=STEMLESS)
@@ -124,7 +124,7 @@ def test_stemless_letters_only_lose_their_corners(char):
 
 def test_stemless_changes_no_other_glyph():
     for name, glyph in REGISTRY.items():
-        if name not in "abdgmnpqu" and not glyph.is_blank:
+        if name not in "abdgmnpqru" and not glyph.is_blank:
             assert same_shape(outline(name), outline(name, m=STEMLESS)), name
 
 
@@ -226,11 +226,14 @@ def _window(path: pathops.Path, x0: float, x1: float, y1: float, dx: float = 0) 
 
 @pytest.mark.parametrize("ending", ENDINGS)
 def test_foot_of_t_is_the_top_of_r_turned_over(ending):
-    """Bottom of t, top of r and top of f are one shape, stem included: no corner on any."""
-    m, r = Metrics(ending=ending), M.x_height / 2
-    loop = _window(outline("t", m=m), 0, 9 * U, r, dx=U)
-    assert same_shape(loop, _window(outline("r", "flip", m), 0, 9 * U, r))
-    assert same_shape(loop, _window(outline("f", "flip", m), 0, 9 * U, r, dx=U))
+    """Bottom of t, top of r and top of f are one shape. r's stem adds its corner, as on n;
+    in Stemless the match includes the stem."""
+    r = M.x_height / 2
+    for corners, left in ((True, U), (False, 0)):
+        m = Metrics(ending=ending, stem_corners=corners)
+        loop = _window(outline("t", m=m), left, 9 * U, r, dx=U)
+        assert same_shape(loop, _window(outline("r", "flip", m), left, 9 * U, r))
+        assert same_shape(loop, _window(outline("f", "flip", m), left, 9 * U, r, dx=U))
 
 
 def test_upright_endings_are_vertical():
