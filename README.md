@@ -117,7 +117,11 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 | 12 | `W` |
 
 - Heights: x-height 5, `t` and the i/j dots 7, capitals and ascenders 10, descenders -5.
-- `e` is five equal bands: stroke, gap, stroke, gap, stroke.
+- **One thickness:** every line in every letter is one stroke thick, bars included. No letter
+  gets a thinner bar to make room.
+- `e` is `c` with a bar. The bar sits halfway between the corner of the cut and the top of the
+  inside, so the mouth below and the hole above are equally high at any weight: 0.7 units each
+  at the default stroke. `e_bar_y()` in `parts.py`; accented e, `ae` and `oe` follow it.
 - Where a curve meets a full-height stem (`a b d g h m n p q r u`) the step beside it is
   exactly 1/10 of x-height. `b d p q` are one shape turned, and so are `n u`.
 - Letters made of two stacked circles (`s S B P R`) are one of those circles plus half a unit
@@ -142,7 +146,7 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
   - `upright` (Cirtemoeg Upright): vertical, parallel to the stems, 2/3 of the way out along
     the inner radius. Open letters are about 1 unit narrower.
   - `flat` (Cirtemoeg Flat): straightens first, then curls on the small circle of the `s`.
-- `g` and `j` share one tail. On `j` it passes below the previous letter without touching it.
+- `g` and `j` share one tail, and the top of `f` is that same curve turned half a circle. On `j` it passes below the previous letter without touching it.
 - **Mono:** `I i l j` have bars, so no stem stands alone in its cell.
 - **Mono:** 8-unit cell. `C G M O Q W m w % @` have narrower 7-unit Mono drawings, so the
   round ones are stadiums, not circles; `@` is scaled down and therefore lighter.

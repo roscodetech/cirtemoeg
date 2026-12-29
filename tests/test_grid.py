@@ -13,6 +13,7 @@ from perfect_font.glyphs.digits import DIGITS
 from perfect_font.glyphs.marks import ACCENTED
 from perfect_font.glyphs.parts import ess_radius
 from perfect_font.metrics import ENDINGS, Metrics
+from perfect_font.pens import draw_polygon
 from perfect_font.ufo_builder import build_ufo
 
 M = Metrics()
@@ -196,22 +197,66 @@ def test_stemless_a_is_not_an_o():
     assert not same_shape(outline("a", m=STEMLESS), outline("o"))
 
 
-def test_e_is_five_equal_bands():
-    """stroke, gap, stroke, gap, stroke: each one unit, read up the middle of the e."""
-    path = pathops.Path()
-    REGISTRY["e"].recipe(path.getPen(), M)
-    path.simplify(fix_winding=True)
+def _bands(path: pathops.Path, x: float) -> list[tuple[float, float]]:
+    """Bottom and top of every piece of ink in a thin column at ``x``, from the bottom up."""
     column = pathops.Path()
-    pen = column.getPen()
-    mid = M.x_height / 2
-    pen.moveTo((mid - 1, 0)); pen.lineTo((mid + 1, 0))
-    pen.lineTo((mid + 1, M.x_height)); pen.lineTo((mid - 1, M.x_height)); pen.closePath()
+    draw_polygon(column.getPen(), [(x - 0.5, -600), (x + 0.5, -600), (x + 0.5, 1100), (x - 0.5, 1100)])
     hit = pathops.op(path, column, pathops.PathOp.INTERSECTION, fix_winding=True)
-    bands = sorted((c.bounds[1], c.bounds[3]) for c in hit.contours)
-    wanted = [(0, U), (2 * U, 3 * U), (4 * U, 5 * U)]
-    assert len(bands) == 3
-    for got, want in zip(bands, wanted):
-        assert got == pytest.approx(want, abs=0.5)
+    return sorted((c.bounds[1], c.bounds[3]) for c in hit.contours)
+
+
+@pytest.mark.parametrize("ending", ENDINGS)
+@pytest.mark.parametrize("stroke", [80, 100, 120])
+@pytest.mark.parametrize("name", ["e", "eacute", "oe", "ae"])
+def test_bar_of_e_leaves_equal_openings(name, stroke, ending):
+    """The mouth under the bar, at its narrowest, is as high as the hole above the bar, and the
+    bar is exactly as thick as every other stroke."""
+    m = Metrics(ending=ending, stroke=stroke)
+    path = pathops.Path()
+    REGISTRY[name].recipe(path.getPen(), m)
+    path.simplify(fix_winding=True)
+    centre = m.x_height / 2 + (m.x_height - m.stroke if name in ("oe", "ae") else 0)
+    base, bar, top = _bands(path, centre)[:3]
+    assert bar[1] - bar[0] == pytest.approx(stroke, abs=0.6)
+    hole = top[0] - bar[1]
+    # the highest ink under the bar, anywhere in the right half, is the corner of the cut
+    mouth = min(b[1][0] - b[0][1] for b in
+                (_bands(path, centre + dx) for dx in range(0, m.x_height // 2 - 5, 2)) if len(b) >= 2
+                and b[0][1] < bar[0])
+    assert hole == pytest.approx(mouth, abs=2)
+
+
+@pytest.mark.parametrize("ending", ENDINGS)
+@pytest.mark.parametrize("char", "gj")
+def test_top_of_f_is_the_tail_of_g_and_j_turned_round(char, ending):
+    """One curve: at the top of f, and turned half a circle at the bottom of g and j."""
+    m, size = Metrics(ending=ending), 2.5 * U
+
+    def curl(letter: str, turn: str, stem: float) -> pathops.Path:
+        """The top 2.5 units of the letter, right of its stem, moved down to the baseline."""
+        path, moved, rec = outline(letter, turn, m), pathops.Path(), RecordingPen()
+        path.draw(rec)
+        pen = moved.getPen()
+        for op, args in rec.value:
+            getattr(pen, op)(*[(x, y - path.bounds[3] + size) for x, y in args])
+        return _window(moved, U, 9 * U, size, dx=stem)
+
+    assert same_shape(curl("f", "", U), curl(char, "rotate", 0))
+
+
+@pytest.mark.parametrize("name", ["oe", "ae"])
+def test_mono_oe_and_ae_follow_the_bar_of_e(name):
+    """The narrower Mono drawings keep equal openings too."""
+    path = pathops.Path()
+    REGISTRY[name].mono_recipe(path.getPen(), M)
+    path.simplify(fix_winding=True)
+    centre = path.bounds[2] - 2 * U  # the right-hand stadium is 4 units wide
+    base, bar, top = _bands(path, centre)
+    mouth = min(b[1][0] - b[0][1] for b in
+                (_bands(path, centre + dx) for dx in range(0, 195, 2)) if len(b) >= 2
+                and b[0][1] < bar[0])
+    assert bar[1] - bar[0] == pytest.approx(U, abs=0.6)
+    assert top[0] - bar[1] == pytest.approx(mouth, abs=2)
 
 
 def test_no_mono_glyph_leaves_its_cell():

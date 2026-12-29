@@ -9,7 +9,9 @@ from perfect_font.glyphs.joins import arm, corner_diag, zed
 from perfect_font.glyphs.parts import (
     arc,
     band_radius,
+    e_bar_y,
     ess,
+    ess_radius,
     finish,
     half_bottom,
     half_top,
@@ -71,11 +73,14 @@ def d(pen, m: Metrics) -> None:
 
 
 def e(pen, m: Metrics) -> None:
+    """c, closed above a bar of the same stroke as everything else."""
     r, hs = m.x_height / 2, m.half_stroke
-    # o's circle from the crossbar round to the bottom, then the shared ending
-    a_start = -math.degrees(math.asin(hs / r))  # where the bar's lower edge meets the circle
-    arc(pen, m, r, r, r, a_start, 270)
-    hbar(pen, m, hs, r + math.sqrt(r * r - hs * hs), r)
+    y = e_bar_y(m, ess_radius(m, m.x_height) if m.ending == "flat" else r)
+    low = y - hs - r  # the bar's lower edge, from the circle's centre
+    arc(pen, m, r, r, r, math.degrees(math.asin(low / r)), 270)
+    # the lower corner lies on the circle; the upper one stays hidden inside the stroke
+    right = r + math.sqrt(r * r - low * low)
+    draw_polygon(pen, [(hs, y - hs), (right, y - hs), (right - hs, y + hs), (hs, y + hs)])
     finish(pen, m, r, r, 0, m.x_height, up=True)
 
 

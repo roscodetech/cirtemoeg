@@ -12,6 +12,7 @@ from perfect_font.glyphs.base import MONO_WIDTH, GlyphDef, Recipe
 from perfect_font.glyphs.joins import corner_diag, slant_width
 from perfect_font.glyphs.parts import (
     arc,
+    e_bar_y,
     half_right,
     half_top,
     hbar,
@@ -76,8 +77,9 @@ def _mono_oe(pen, m: Metrics) -> None:
     draw_stadium_ring(pen, r, x / 2, r, x / 2 - r, m.stroke)
     half_top(pen, m, cx, x - r, r)
     vstem(pen, m, left + hs, r, x - r)
-    vstem(pen, m, left + width - hs, x / 2 - hs, x - r)
-    hbar(pen, m, left, left + width, x / 2)
+    bar = e_bar_y(m, r)
+    vstem(pen, m, left + width - hs, bar - hs, x - r)
+    hbar(pen, m, left, left + width, bar)
     arc(pen, m, cx, r, r, 180, 270)
     tip(pen, m, cx, r, r, up=True)
 

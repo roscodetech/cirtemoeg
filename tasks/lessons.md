@@ -24,3 +24,8 @@ for lowercase curves. Never tune a letter with its own one-off ratio.
 ## On the grid is not the same as good
 **Correction (2026-12-14):** I put & on the grid and shipped it, though it was an 8 with a stick on its side. Roscoe: "that is horrible".
 **Rule:** Before shipping a symbol, look at it large, beside letters, and ask whether it is the form people write. Fix the form first, then the measurements. If I have doubts about a shape, redraw it; do not hand it over with "have a look at this one".
+
+## Never thin one line to solve a space problem
+**Correction (2026-12-30):** I suggested a 20% thinner bar for e. Roscoe: "We can't change it just for one E.
+We have the same thickness across every single vertical line and horizontal line."
+**Rule:** Stroke thickness is fixed across the whole font. If a letter is cramped, move its parts instead.

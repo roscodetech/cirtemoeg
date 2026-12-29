@@ -86,14 +86,26 @@ def carc(
     return p0, p1
 
 
+def tip_angles(m: Metrics, r: float) -> tuple[float, float]:
+    """Where the font's cut meets the outer and the inner edge of a circle (degrees from
+    horizontal)."""
+    if m.ending == "upright":
+        x = (r - m.stroke) * UPRIGHT_REACH
+        return math.degrees(math.acos(x / r)), math.degrees(math.acos(UPRIGHT_REACH))
+    return HOOK, HOOK
+
+
+def e_bar_y(m: Metrics, r: float) -> float:
+    """Centre of e's bar when its lower curve ends on a circle of radius ``r``: halfway between
+    the inner corner of the cut and the top of the inside, so both openings are equally high."""
+    corner = r - (r - m.stroke) * math.sin(math.radians(tip_angles(m, r)[1]))
+    return (corner + m.x_height - m.stroke) / 2
+
+
 def tip(pen, m: Metrics, cx: float, cy: float, r: float, *, up: bool, left: bool = False) -> None:
     """The last stretch of every open curve in the font, from a circle's lowest point (``up``)
     or highest point round towards one side, ending in the font's cut."""
-    if m.ending == "upright":
-        x = (r - m.stroke) * UPRIGHT_REACH
-        outer, inner = math.degrees(math.acos(x / r)), math.degrees(math.acos(UPRIGHT_REACH))
-    else:
-        outer = inner = HOOK
+    outer, inner = tip_angles(m, r)
 
     def place(angle: float) -> float:
         angle = 180 - angle if left else angle

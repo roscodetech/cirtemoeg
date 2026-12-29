@@ -340,3 +340,12 @@ Tag `cirtemoeg-v1.1`: the list above done, 319 characters, redrawn &. Roscoe is 
 - [ ] Italic: pick one angle for the whole font and decide between slanting the shapes and
       redrawing the circles so strokes keep an even thickness.
 - [ ] Name every style as one family so apps show a single Cirtemoeg with a weight menu.
+
+## e: raise the bar (2026-12-30)
+Roscoe: the mouth of e gets too small; e should be c with its bar shifted up, and the bar as thick
+as every other line. This replaces "five equal bands" from v1.0.
+- [x] `e_bar_y()`: mouth and hole equally high, worked out from the cut, in all four families.
+- [x] Accented e, ae and oe follow, Sans and Mono. No other glyph and no width changed.
+- [x] Test: the top of f is the tail of g and j turned round (it already was, but was not tested).
+- [ ] Letter spacing: Roscoe finds e-c, e-a and h-T uneven in the HealthTech logo. The font's rule is
+      equal nearest ink (1.5 units); the logo uses equal white area. Needs Roscoe's decision.
