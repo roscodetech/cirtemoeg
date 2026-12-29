@@ -29,3 +29,8 @@ for lowercase curves. Never tune a letter with its own one-off ratio.
 **Correction (2026-12-30):** I suggested a 20% thinner bar for e. Roscoe: "We can't change it just for one E.
 We have the same thickness across every single vertical line and horizontal line."
 **Rule:** Stroke thickness is fixed across the whole font. If a letter is cramped, move its parts instead.
+
+## Equal distance is not even spacing
+**Correction (2026-12-30):** With every pair 1.5 units apart at its nearest ink, Roscoe saw uneven gaps in HealthTech.
+**Rule:** Judge spacing by the white between letters, and look at rendered words (f, T, AV, al) before calling it even.
+This replaces "spacing is nearest ink to nearest ink" in the 2026-12-14 lesson; one computed rule, no hand-picking, still holds.

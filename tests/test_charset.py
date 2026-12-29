@@ -11,7 +11,7 @@ from fontTools.ttLib import TTFont
 from perfect_font.compile import compile_font
 from perfect_font.glyphs import ALL_GLYPHS, REGISTRY, unicodes
 from perfect_font.glyphs.marks import ABOVE, ACCENTED
-from perfect_font.kerning import MAX_TUCK_UNITS, nearest_gap, profile
+from perfect_font.kerning import pair_shift, profile
 from perfect_font.metrics import Metrics
 from perfect_font.proof import kerning_between
 from perfect_font.ufo_builder import build_ufo
@@ -63,8 +63,12 @@ def ttf(tmp_path_factory):
     return font, TTFont(path)
 
 
+def _is_capital(name: str) -> bool:
+    return chr(REGISTRY[name].unicode).isupper()
+
+
 @pytest.mark.compile
-def test_accented_letters_keep_the_one_gap_in_the_built_font(ttf):
+def test_accented_letters_keep_the_one_rule_in_the_built_font(ttf):
     font, tt = ttf
     scale = tt["head"].unitsPerEm / M.upm
     sample = [REGISTRY[n] for n in ("T", "V", "o", "l", "eacute", "icircumflex", "dcaron", "Aring",
@@ -72,9 +76,9 @@ def test_accented_letters_keep_the_one_gap_in_the_built_font(ttf):
     profiles = {g.name: profile(font[g.name], M) for g in sample}
     for a in profiles:
         for b in profiles:
-            gap, shift = nearest_gap(profiles[a], profiles[b]), kerning_between(tt, a, b) / scale
-            if gap is not None and shift != -MAX_TUCK_UNITS * M.unit:
-                assert gap + shift == pytest.approx(M.gap, abs=1.5), (a, b)
+            capitals = _is_capital(a) and _is_capital(b)
+            want = pair_shift(profiles[a], profiles[b], M, capitals=capitals)
+            assert kerning_between(tt, a, b) / scale == pytest.approx(want, abs=1.5), (a, b)
 
 
 @pytest.mark.compile

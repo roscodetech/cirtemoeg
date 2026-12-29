@@ -67,7 +67,7 @@ glyphs/
   uppercase.py / lowercase.py / digits.py / punctuation.py
   __init__.py  registry + name↔unicode map + completeness guard
 spacing.py     proportional sidebearings | monospace centred advance
-kerning.py     one equal gap for every letter pair, computed from outlines
+kerning.py     even white space for every letter pair, computed from outlines
 ufo_builder.py declarative recipes -> ufoLib2.Font (normalised, spaced)
 compile.py     ufo2ft -> .otf/.ttf with skia-pathops overlap removal
 proof.py       Pillow specimen renderer
@@ -136,9 +136,11 @@ Everything is in tenths: one unit = 1/10 of cap height = the stroke = 100.
 - **Cirtemoeg Stemless** is the alternative without those steps (`Metrics.stem_corners`):
   the stems of `a b d g m n p q r u` stop inside the curve. `a` keeps its foot, or it would
   be an `o`. Every other glyph is the same as the main font.
-- **One letter gap: 1.5 units**, nearest ink to nearest ink, for every Sans pair. Each side
-  carries 0.75 and `kerning.py` computes the shift for every pair from the outlines (ink
-  within 1 unit of height counts as facing; no pair closes up by more than 3).
+- **Even white space between letters:** every Sans pair is moved two thirds of the way from equal
+  nearest ink (1.5 units) to equal mean white (3.2 units), so round letters sit closer than
+  stems. Hollows such as the mouth of `c` count up to 2.4 units deep, rows above x-height count a
+  third unless both letters are capitals, and ink never comes closer than 0.75 units.
+  `kerning.py` computes it from the outlines, with no exceptions per letter. Mono has no kerning.
 - **One ending per font:** every open curve (`c e f g j r s t C G J S 2 3 5 6 9 ?`) stops in the
   same cut, drawn by `tip()` in `parts.py`. So `c` is an incomplete `o`, `e` is `c` plus a
   bar, and the loops of `t`, `r`, `f` and `e` are one shape. `Metrics.ending` picks the cut:

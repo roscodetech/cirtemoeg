@@ -347,5 +347,10 @@ as every other line. This replaces "five equal bands" from v1.0.
 - [x] `e_bar_y()`: mouth and hole equally high, worked out from the cut, in all four families.
 - [x] Accented e, ae and oe follow, Sans and Mono. No other glyph and no width changed.
 - [x] Test: the top of f is the tail of g and j turned round (it already was, but was not tested).
-- [ ] Letter spacing: Roscoe finds e-c, e-a and h-T uneven in the HealthTech logo. The font's rule is
-      equal nearest ink (1.5 units); the logo uses equal white area. Needs Roscoe's decision.
+
+## Even white space between letters (2026-12-30)
+Roscoe: the gaps e-c, e-a and h-T look uneven; "definitely prefer the after". Replaces the rule of one
+1.5-unit gap between nearest ink.
+- [x] `kerning.py`: one rule for every Sans pair, two thirds of the way to equal white.
+- [x] Tests: white varies less than half as much as before; no pair closer than 0.75 units.
+- [x] Mono and all outlines unchanged.

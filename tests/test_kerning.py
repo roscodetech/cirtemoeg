@@ -1,7 +1,8 @@
-"""One rule: every pair of letters has the same gap between its nearest ink."""
+"""One rule: every pair of letters shows about the same white between its shapes."""
 
 from __future__ import annotations
 
+import statistics
 import string
 
 import pytest
@@ -9,7 +10,7 @@ from fontTools.ttLib import TTFont
 
 from perfect_font.compile import TTF_GRID_SCALE, compile_font
 from perfect_font.glyphs import ALL_GLYPHS, REGISTRY
-from perfect_font.kerning import MAX_TUCK_UNITS, nearest_gap, profile
+from perfect_font.kerning import MAX_TUCK_UNITS, MIN_GAP_UNITS, WHITE_UNITS, nearest_gap, profile, white
 from perfect_font.metrics import Metrics
 from perfect_font.proof import pen_positions
 from perfect_font.ufo_builder import build_ufo
@@ -32,20 +33,50 @@ def _shift(sans, a: str, b: str) -> float:
     return sans.kerning.get((REGISTRY[a].name, REGISTRY[b].name), 0)
 
 
-def test_every_letter_pair_has_the_same_gap(sans, profiles):
+def _white(sans, profiles, a: str, b: str) -> float:
+    capitals = a.isupper() and b.isupper()
+    return (white(profiles[a], profiles[b], M, capitals=capitals) + _shift(sans, a, b)) / M.unit
+
+
+def _nearest(sans, profiles, a: str, b: str) -> float:
+    return (nearest_gap(profiles[a], profiles[b]) + _shift(sans, a, b)) / M.unit
+
+
+def test_letters_look_evenly_spaced(sans, profiles):
+    """Measured as white, the pairs vary at most half as much as with equal nearest ink."""
+    now, before = [], []
     for a in LETTERS:
         for b in LETTERS:
-            gap, shift = nearest_gap(profiles[a], profiles[b]), _shift(sans, a, b)
-            if gap is None or shift == -MAX_TUCK_UNITS * M.unit:  # nothing facing / at the limit
+            gap = nearest_gap(profiles[a], profiles[b])
+            if gap is None:
                 continue
-            assert gap + shift == pytest.approx(M.gap, abs=1), a + b
+            now.append(_white(sans, profiles, a, b))
+            old = max(M.gap - gap, -MAX_TUCK_UNITS * M.unit)
+            before.append(now[-1] + (old - _shift(sans, a, b)) / M.unit)
+    assert statistics.pstdev(now) < statistics.pstdev(before) / 2
+    assert statistics.mean(now) == pytest.approx(WHITE_UNITS, abs=0.15)
 
 
-def test_alphabet_order_has_no_exceptions(sans, profiles):
-    for row in (string.ascii_uppercase, string.ascii_lowercase):
-        for a, b in zip(row, row[1:]):
-            gap = nearest_gap(profiles[a], profiles[b]) + _shift(sans, a, b)
-            assert gap == pytest.approx(M.gap, abs=1), a + b
+def test_no_two_letters_come_too_close(sans, profiles):
+    for a in LETTERS:
+        for b in LETTERS:
+            if nearest_gap(profiles[a], profiles[b]) is not None:
+                assert _nearest(sans, profiles, a, b) >= MIN_GAP_UNITS - 0.01, a + b
+
+
+def test_round_letters_sit_closer_than_stems(sans, profiles):
+    """What Roscoe saw in HealthTech: e-c and e-a looked wide, h-T looked tight."""
+    stems = _nearest(sans, profiles, "h", "l")
+    for pair in ("ec", "ea", "oe", "co"):
+        assert _nearest(sans, profiles, *pair) < stems - 0.5, pair
+    assert _nearest(sans, profiles, "W", "A") > 1.5
+    assert _nearest(sans, profiles, "h", "T") > 1.5
+
+
+@pytest.mark.parametrize("pair", ["fo", "fi", "al"])
+def test_open_and_straight_pairs_do_not_drift_apart(sans, profiles, pair):
+    """The first drafts left these visibly loose."""
+    assert _nearest(sans, profiles, *pair) <= 2.5
 
 
 def test_mono_has_no_kerning():
